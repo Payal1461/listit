@@ -53,3 +53,26 @@ class DashboardOut(BaseModel):
     money_due: list[CustomerDue]
     # Filled in a later commit, once AI drafts exist
     please_confirm: list[dict] = []
+
+
+class ParseRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class DraftItem(BaseModel):
+    name: str
+    quantity: int = 1
+    unit_price: int | None = None
+
+
+class OrderDraft(BaseModel):
+    """What the AI understood. Nothing is saved until the owner confirms (next commit)."""
+
+    original_text: str
+    customer_name: str | None = None
+    items: list[DraftItem] = []
+    total_amount: int | None = None
+    amount_paid: int = 0
+    due_date: date | None = None
+    # Required details that are still unknown or doubtful
+    missing_fields: list[str] = []
