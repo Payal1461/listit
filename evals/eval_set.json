@@ -1,0 +1,874 @@
+{
+ "today": "2026-12-23",
+ "cases": [
+  {
+   "id": 1,
+   "text": "Sunita ko do blouse Friday tak, 300 baaki",
+   "expected": {
+    "customer_name": [
+     "Sunita"
+    ],
+    "items": [
+     {
+      "name": [
+       "blouse"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 300,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 2,
+   "text": "सुनीता को दो ब्लाउज़ शुक्रवार तक, तीन सौ बाकी",
+   "expected": {
+    "customer_name": [
+     "सुनीता",
+     "Sunita"
+    ],
+    "items": [
+     {
+      "name": [
+       "ब्लाउज",
+       "blouse"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 300,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 3,
+   "text": "Ravi ko kal 5 packet atta chahiye, 100 advance diya hai, total 450",
+   "expected": {
+    "customer_name": [
+     "Ravi"
+    ],
+    "items": [
+     {
+      "name": [
+       "atta"
+      ],
+      "quantity": 5
+     }
+    ],
+    "total_amount": 450,
+    "amount_paid": 100,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 4,
+   "text": "Meena didi ko 12 samosa aaj shaam tak, 144 rupees",
+   "expected": {
+    "customer_name": [
+     "Meena"
+    ],
+    "items": [
+     {
+      "name": [
+       "samosa"
+      ],
+      "quantity": 12
+     }
+    ],
+    "total_amount": 144,
+    "amount_paid": 0,
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "id": 5,
+   "text": "Anita: 1 chocolate cake and 2 vanilla cakes, 1500 total, 500 advance paid, delivery Sunday",
+   "expected": {
+    "customer_name": [
+     "Anita"
+    ],
+    "items": [
+     {
+      "name": [
+       "chocolate"
+      ],
+      "quantity": 1
+     },
+     {
+      "name": [
+       "vanilla"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 1500,
+    "amount_paid": 500,
+    "due_date": "2026-12-27"
+   }
+  },
+  {
+   "id": 6,
+   "text": "Kamla ke liye teen kurta silna hai, parson tak, 900 baaki hai",
+   "expected": {
+    "customer_name": [
+     "Kamla"
+    ],
+    "items": [
+     {
+      "name": [
+       "kurta"
+      ],
+      "quantity": 3
+     }
+    ],
+    "total_amount": 900,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 7,
+   "text": "Priya ko 24 laddoo Monday tak, 800 pending",
+   "expected": {
+    "customer_name": [
+     "Priya"
+    ],
+    "items": [
+     {
+      "name": [
+       "laddoo"
+      ],
+      "quantity": 24
+     }
+    ],
+    "total_amount": 800,
+    "amount_paid": 0,
+    "due_date": "2026-12-28"
+   }
+  },
+  {
+   "id": 8,
+   "text": "Rahul ne 6 tiffin book kiye, 3000 total, 1000 de diye hain",
+   "expected": {
+    "customer_name": [
+     "Rahul"
+    ],
+    "items": [
+     {
+      "name": [
+       "tiffin"
+      ],
+      "quantity": 6
+     }
+    ],
+    "total_amount": 3000,
+    "amount_paid": 1000,
+    "due_date": null
+   }
+  },
+  {
+   "id": 9,
+   "text": "Fatima, 4 dupatta, 160 each, delivery 31 tarikh",
+   "expected": {
+    "customer_name": [
+     "Fatima"
+    ],
+    "items": [
+     {
+      "name": [
+       "dupatta"
+      ],
+      "quantity": 4
+     }
+    ],
+    "total_amount": 640,
+    "amount_paid": 0,
+    "due_date": "2026-12-31"
+   }
+  },
+  {
+   "id": 10,
+   "text": "Geeta ko 2 blouse piece, 250 per piece, kal dena hai",
+   "expected": {
+    "customer_name": [
+     "Geeta"
+    ],
+    "items": [
+     {
+      "name": [
+       "blouse"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 500,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 11,
+   "text": "Suresh uncle, ek cake, Saturday, 700, paid in full",
+   "expected": {
+    "customer_name": [
+     "Suresh"
+    ],
+    "items": [
+     {
+      "name": [
+       "cake"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 700,
+    "amount_paid": 700,
+    "due_date": "2026-12-26"
+   }
+  },
+  {
+   "id": 12,
+   "text": "Pooja 10 rakhi parson, 50 rupay ek",
+   "expected": {
+    "customer_name": [
+     "Pooja"
+    ],
+    "items": [
+     {
+      "name": [
+       "rakhi"
+      ],
+      "quantity": 10
+     }
+    ],
+    "total_amount": 500,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 13,
+   "text": "Asha ke 3 pillow cover, 450",
+   "expected": {
+    "customer_name": [
+     "Asha"
+    ],
+    "items": [
+     {
+      "name": [
+       "pillow"
+      ],
+      "quantity": 3
+     }
+    ],
+    "total_amount": 450,
+    "amount_paid": 0,
+    "due_date": null
+   }
+  },
+  {
+   "id": 14,
+   "text": "नेहा के लिए 5 पराठे कल सुबह, 100 रुपये",
+   "expected": {
+    "customer_name": [
+     "नेहा",
+     "Neha"
+    ],
+    "items": [
+     {
+      "name": [
+       "पराठे",
+       "paratha",
+       "parathe"
+      ],
+      "quantity": 5
+     }
+    ],
+    "total_amount": 100,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 15,
+   "text": "Mohan chacha ko 2 kg ghee chahiye next Monday, 1800 rupees, 300 advance",
+   "expected": {
+    "customer_name": [
+     "Mohan"
+    ],
+    "items": [
+     {
+      "name": [
+       "ghee"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 1800,
+    "amount_paid": 300,
+    "due_date": "2026-12-28"
+   }
+  },
+  {
+   "id": 16,
+   "text": "Kavita, 1 lehenga, delivery 5 tarikh, total 12000, advance 4000",
+   "expected": {
+    "customer_name": [
+     "Kavita"
+    ],
+    "items": [
+     {
+      "name": [
+       "lehenga"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 12000,
+    "amount_paid": 4000,
+    "due_date": "2027-01-05"
+   }
+  },
+  {
+   "id": 17,
+   "text": "Sana ko 8 muffins Thursday ke liye",
+   "expected": {
+    "customer_name": [
+     "Sana"
+    ],
+    "items": [
+     {
+      "name": [
+       "muffin"
+      ],
+      "quantity": 8
+     }
+    ],
+    "total_amount": null,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 18,
+   "text": "3 samosa kal tak, 36 rupees",
+   "expected": {
+    "customer_name": null,
+    "items": [
+     {
+      "name": [
+       "samosa"
+      ],
+      "quantity": 3
+     }
+    ],
+    "total_amount": 36,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 19,
+   "text": "Lata ka order",
+   "expected": {
+    "customer_name": [
+     "Lata"
+    ],
+    "items": [],
+    "total_amount": null,
+    "amount_paid": 0,
+    "due_date": null
+   }
+  },
+  {
+   "id": 20,
+   "text": "Rekha ne do rakhi aur ek diya order kiya, 150 baaki",
+   "expected": {
+    "customer_name": [
+     "Rekha"
+    ],
+    "items": [
+     {
+      "name": [
+       "rakhi"
+      ],
+      "quantity": 2
+     },
+     {
+      "name": [
+       "diya"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 150,
+    "amount_paid": 0,
+    "due_date": null
+   }
+  },
+  {
+   "id": 21,
+   "text": "Imran: 15 samosa, 10 kachori, 330 total, Saturday",
+   "expected": {
+    "customer_name": [
+     "Imran"
+    ],
+    "items": [
+     {
+      "name": [
+       "samosa"
+      ],
+      "quantity": 15
+     },
+     {
+      "name": [
+       "kachori"
+      ],
+      "quantity": 10
+     }
+    ],
+    "total_amount": 330,
+    "amount_paid": 0,
+    "due_date": "2026-12-26"
+   }
+  },
+  {
+   "id": 22,
+   "text": "Nisha ka 2 blouse stitching, 600 mein se 200 mil gaye, bachha 400",
+   "expected": {
+    "customer_name": [
+     "Nisha"
+    ],
+    "items": [
+     {
+      "name": [
+       "blouse"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 600,
+    "amount_paid": 200,
+    "due_date": null
+   }
+  },
+  {
+   "id": 23,
+   "text": "Bhavna ko 1 birthday cake chahiye 28 tarikh ko, price 1200",
+   "expected": {
+    "customer_name": [
+     "Bhavna"
+    ],
+    "items": [
+     {
+      "name": [
+       "cake"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 1200,
+    "amount_paid": 0,
+    "due_date": "2026-12-28"
+   }
+  },
+  {
+   "id": 24,
+   "text": "Vikram ko 20 diya Sunday, 100 rupees ka ek, advance 500",
+   "expected": {
+    "customer_name": [
+     "Vikram"
+    ],
+    "items": [
+     {
+      "name": [
+       "diya"
+      ],
+      "quantity": 20
+     }
+    ],
+    "total_amount": 2000,
+    "amount_paid": 500,
+    "due_date": "2026-12-27"
+   }
+  },
+  {
+   "id": 25,
+   "text": "रीता को तीन कुर्ता कल, छह सौ रुपये बाकी",
+   "expected": {
+    "customer_name": [
+     "रीता",
+     "Rita",
+     "Reeta"
+    ],
+    "items": [
+     {
+      "name": [
+       "कुर्ता",
+       "kurta"
+      ],
+      "quantity": 3
+     }
+    ],
+    "total_amount": 600,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 26,
+   "text": "Sharma ji ke yahan 50 laddoo Friday ko, 2500, 1000 advance",
+   "expected": {
+    "customer_name": [
+     "Sharma"
+    ],
+    "items": [
+     {
+      "name": [
+       "laddoo"
+      ],
+      "quantity": 50
+     }
+    ],
+    "total_amount": 2500,
+    "amount_paid": 1000,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 27,
+   "text": "Tina - 2 pasta, 1 pizza - aaj raat - 650 baaki",
+   "expected": {
+    "customer_name": [
+     "Tina"
+    ],
+    "items": [
+     {
+      "name": [
+       "pasta"
+      ],
+      "quantity": 2
+     },
+     {
+      "name": [
+       "pizza"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 650,
+    "amount_paid": 0,
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "id": 28,
+   "text": "Usha ka ek sweater bunna hai, 10 January tak, 1500",
+   "expected": {
+    "customer_name": [
+     "Usha"
+    ],
+    "items": [
+     {
+      "name": [
+       "sweater"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 1500,
+    "amount_paid": 0,
+    "due_date": "2027-01-10"
+   }
+  },
+  {
+   "id": 29,
+   "text": "Zoya aunty ko 4 dabba achar, 200 ka ek dabba, parso",
+   "expected": {
+    "customer_name": [
+     "Zoya"
+    ],
+    "items": [
+     {
+      "name": [
+       "achar"
+      ],
+      "quantity": 4
+     }
+    ],
+    "total_amount": 800,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 30,
+   "text": "Arjun ko 12 roti, 60 rupay, abhi",
+   "expected": {
+    "customer_name": [
+     "Arjun"
+    ],
+    "items": [
+     {
+      "name": [
+       "roti"
+      ],
+      "quantity": 12
+     }
+    ],
+    "total_amount": 60,
+    "amount_paid": 0,
+    "due_date": "2026-12-23"
+   }
+  },
+  {
+   "id": 31,
+   "text": "Bina ne 3 sarees ki fall lagwani hai, 450, Tuesday",
+   "expected": {
+    "customer_name": [
+     "Bina"
+    ],
+    "items": [
+     {
+      "name": [
+       "saree"
+      ],
+      "quantity": 3
+     }
+    ],
+    "total_amount": 450,
+    "amount_paid": 0,
+    "due_date": "2026-12-29"
+   }
+  },
+  {
+   "id": 32,
+   "text": "Gopal ka 1 cake, 800 rupees, poora paid, Saturday",
+   "expected": {
+    "customer_name": [
+     "Gopal"
+    ],
+    "items": [
+     {
+      "name": [
+       "cake"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 800,
+    "amount_paid": 800,
+    "due_date": "2026-12-26"
+   }
+  },
+  {
+   "id": 33,
+   "text": "Sushma ko 7 din mein 2 kurti chahiye, 1400 baaki",
+   "expected": {
+    "customer_name": [
+     "Sushma"
+    ],
+    "items": [
+     {
+      "name": [
+       "kurti"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 1400,
+    "amount_paid": 0,
+    "due_date": "2026-12-30"
+   }
+  },
+  {
+   "id": 34,
+   "text": "Harpreet 3 parantha pack, Monday, 240 paid, 0 pending",
+   "expected": {
+    "customer_name": [
+     "Harpreet"
+    ],
+    "items": [
+     {
+      "name": [
+       "parantha"
+      ],
+      "quantity": 3
+     }
+    ],
+    "total_amount": 240,
+    "amount_paid": 240,
+    "due_date": "2026-12-28"
+   }
+  },
+  {
+   "id": 35,
+   "text": "Ila ko 5 jars jam, 150 each, 250 advance, Friday",
+   "expected": {
+    "customer_name": [
+     "Ila"
+    ],
+    "items": [
+     {
+      "name": [
+       "jam"
+      ],
+      "quantity": 5
+     }
+    ],
+    "total_amount": 750,
+    "amount_paid": 250,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 36,
+   "text": "Tarun bhai ko 2 shirt alteration, kal, 200 pending",
+   "expected": {
+    "customer_name": [
+     "Tarun"
+    ],
+    "items": [
+     {
+      "name": [
+       "shirt"
+      ],
+      "quantity": 2
+     }
+    ],
+    "total_amount": 200,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 37,
+   "text": "Please add order for Divya: 6 cupcakes, Saturday, Rs 480, unpaid",
+   "expected": {
+    "customer_name": [
+     "Divya"
+    ],
+    "items": [
+     {
+      "name": [
+       "cupcake"
+      ],
+      "quantity": 6
+     }
+    ],
+    "total_amount": 480,
+    "amount_paid": 0,
+    "due_date": "2026-12-26"
+   }
+  },
+  {
+   "id": 38,
+   "text": "Madhu ko 4 dupatte parson tak, 120 per dupatta",
+   "expected": {
+    "customer_name": [
+     "Madhu"
+    ],
+    "items": [
+     {
+      "name": [
+       "dupatt"
+      ],
+      "quantity": 4
+     }
+    ],
+    "total_amount": 480,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  },
+  {
+   "id": 39,
+   "text": "Yash ko 1 kg barfi kal, 600",
+   "expected": {
+    "customer_name": [
+     "Yash"
+    ],
+    "items": [
+     {
+      "name": [
+       "barfi"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 600,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 40,
+   "text": "Komal ko 2 rose bouquet aur 1 mixed bouquet, 1350 total, Thursday, 350 advance",
+   "expected": {
+    "customer_name": [
+     "Komal"
+    ],
+    "items": [
+     {
+      "name": [
+       "rose"
+      ],
+      "quantity": 2
+     },
+     {
+      "name": [
+       "mixed"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": 1350,
+    "amount_paid": 350,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 41,
+   "text": "Shabnam, 9 gulab jamun, kal, 90 baaki",
+   "expected": {
+    "customer_name": [
+     "Shabnam"
+    ],
+    "items": [
+     {
+      "name": [
+       "gulab"
+      ],
+      "quantity": 9
+     }
+    ],
+    "total_amount": 90,
+    "amount_paid": 0,
+    "due_date": "2026-12-24"
+   }
+  },
+  {
+   "id": 42,
+   "text": "Lakshmi ko ek saree pico, parson, paise baad mein",
+   "expected": {
+    "customer_name": [
+     "Lakshmi"
+    ],
+    "items": [
+     {
+      "name": [
+       "saree"
+      ],
+      "quantity": 1
+     }
+    ],
+    "total_amount": null,
+    "amount_paid": 0,
+    "due_date": "2026-12-25"
+   }
+  }
+ ]
+}
