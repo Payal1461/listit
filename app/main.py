@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app import models  # noqa: F401  (registers tables)
 from app.database import Base, engine
-from app.routers import dashboard, orders
+from app.routers import dashboard, orders, parse
 
 
 @asynccontextmanager
@@ -18,6 +18,7 @@ app = FastAPI(
     description="Voice-first order list for very small sellers.",
     lifespan=lifespan,
 )
+app.include_router(parse.router)
 app.include_router(orders.router)
 app.include_router(dashboard.router)
 
