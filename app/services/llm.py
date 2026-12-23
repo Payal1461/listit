@@ -22,6 +22,8 @@ class LLMClient(Protocol):
 
 class GeminiClient:
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+    MAX_TRIES = 4
+    RETRY_WAIT = 8  # seconds; waits 8, 16, 24 between tries
 
     def __init__(self, api_key: str, model: str, timeout: float = 30.0):
         if not api_key:
@@ -39,18 +41,21 @@ class GeminiClient:
         headers = {"x-goog-api-key": self.api_key, "Content-Type": "application/json"}
         url = f"{self.BASE}/{self.model}:generateContent"
 
-        for attempt in range(2):
+        # Temporary problems (rate limit, Google busy) are retried a few times
+        retry_codes = {429, 500, 502, 503, 504}
+        r = None
+        for attempt in range(self.MAX_TRIES):
             try:
                 r = httpx.post(url, json=body, headers=headers, timeout=self.timeout)
             except httpx.HTTPError as e:
-                raise LLMError(f"Could not reach the AI service: {e}") from e
-
-            if r.status_code == 429 and attempt == 0:
-                time.sleep(20)  # per-minute limit on the free tier: wait, then retry once
-                continue
-            if r.status_code != 200:
-                raise LLMError(f"AI service error {r.status_code}: {r.text[:300]}")
-            break
+                if attempt == self.MAX_TRIES - 1:
+                    raise LLMError(f"Could not reach the AI service: {e}") from e
+            else:
+                if r.status_code == 200:
+                    break
+                if r.status_code not in retry_codes or attempt == self.MAX_TRIES - 1:
+                    raise LLMError(f"AI service error {r.status_code}: {r.text[:300]}")
+            time.sleep(self.RETRY_WAIT * (attempt + 1))
 
         try:
             return r.json()["candidates"][0]["content"]["parts"][0]["text"]
