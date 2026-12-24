@@ -1,10 +1,13 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers tables)
 from app.database import Base, engine
-from app.routers import ask, dashboard, drafts, orders, parse, reminders
+from app.routers import ask, dashboard, drafts, orders, parse, payments, reminders
 
 
 @asynccontextmanager
@@ -24,8 +27,18 @@ app.include_router(orders.router)
 app.include_router(dashboard.router)
 app.include_router(ask.router)
 app.include_router(reminders.router)
+app.include_router(payments.router)
 
 
 @app.get("/health", tags=["meta"])
 def health():
     return {"status": "ok"}
+
+
+STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(STATIC_DIR / "index.html")

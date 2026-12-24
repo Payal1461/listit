@@ -150,3 +150,20 @@ class ReminderOut(BaseModel):
     amount: int
     message: str
     source: Literal["ai", "template"]
+
+
+class CustomerPayment(BaseModel):
+    customer_name: str = Field(min_length=1, max_length=100)
+    amount: int = Field(gt=0)
+
+
+class AppliedPayment(BaseModel):
+    order_id: int
+    amount: int
+
+
+class CustomerPaymentOut(BaseModel):
+    customer_name: str
+    amount: int
+    applied: list[AppliedPayment]
+    remaining_balance: int
