@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F46C8">
+  <title>पर्चा · Parcha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1 class="brand-hi" lang="hi">पर्चा</h1>
+      <span class="brand-en">Parcha</span>
+    </div>
+    <div class="langs" role="group" aria-label="भाषा / Language">
+      <button type="button" class="lang" data-lang="hi" aria-pressed="true">हिंदी</button>
+      <button type="button" class="lang" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="col-left">
+      <section class="hero" aria-labelledby="hero-title">
+        <h2 id="hero-title" class="hero-title" data-i18n="tagline"></h2>
+        <button id="mic" class="mic" type="button" data-state="idle" data-i18n-label="micLabel">
+          <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-6-4a1 1 0 1 0-2 0 8 8 0 0 0 7 7.93V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A8 8 0 0 0 20 11a1 1 0 1 0-2 0 6 6 0 0 1-12 0Z"/>
+          </svg>
+        </button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <form id="text-form" class="textrow" autocomplete="off">
+          <label for="order-text" class="sr-only" data-i18n="orWrite"></label>
+          <input id="order-text" type="text" maxlength="1000" data-i18n-ph="placeholderOrder">
+          <button class="btn primary" type="submit" data-i18n="send"></button>
+        </form>
+      </section>
+
+      <section id="draft" class="slip draft" hidden aria-live="polite"></section>
+
+      <section class="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title" data-i18n="askTitle"></h2>
+        <form id="ask-form" class="textrow" autocomplete="off">
+          <label for="ask-text" class="sr-only" data-i18n="askTitle"></label>
+          <input id="ask-text" type="text" maxlength="300" data-i18n-ph="askPh">
+          <button id="ask-mic" class="btn icon" type="button" data-i18n-label="answerMic">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-6-4a1 1 0 1 0-2 0 8 8 0 0 0 7 7.93V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A8 8 0 0 0 20 11a1 1 0 1 0-2 0 6 6 0 0 1-12 0Z"/>
+            </svg>
+          </button>
+          <button class="btn primary" type="submit" data-i18n="ask"></button>
+        </form>
+        <p id="ask-answer" class="answer" hidden></p>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="book" aria-labelledby="h-deliver">
+        <h2 id="h-deliver"><span data-i18n="toDeliver"></span> <span class="count" id="count-deliver">0</span></h2>
+        <ul id="list-deliver" class="slips"></ul>
+      </section>
+      <section class="book due" aria-labelledby="h-money">
+        <h2 id="h-money"><span data-i18n="moneyDue"></span> <span class="count" id="count-money">0</span></h2>
+        <ul id="list-money" class="slips"></ul>
+      </section>
+      <section class="book copy" aria-labelledby="h-confirm">
+        <h2 id="h-confirm"><span data-i18n="pleaseConfirm"></span> <span class="count" id="count-confirm">0</span></h2>
+        <ul id="list-confirm" class="slips"></ul>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="reminder" aria-labelledby="reminder-title">
+    <form method="dialog" class="dialog-body" id="reminder-body">
+      <h2 id="reminder-title"></h2>
+      <div class="selects">
+        <label><span data-i18n="rLang"></span>
+          <select id="r-lang">
+            <option value="hindi" data-i18n="langHindi"></option>
+            <option value="hinglish">Hinglish</option>
+            <option value="english">English</option>
+          </select>
+        </label>
+        <label><span data-i18n="rTone"></span>
+          <select id="r-tone">
+            <option value="polite" data-i18n="polite"></option>
+            <option value="firm" data-i18n="firm"></option>
+          </select>
+        </label>
+      </div>
+      <label class="sr-only" for="r-message" data-i18n="reminderTitle"></label>
+      <textarea id="r-message" rows="5"></textarea>
+      <p id="r-source" class="note"></p>
+      <p class="note" data-i18n="notSent"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="r-copy" data-i18n="copy"></button>
+        <button type="button" class="btn" id="r-share" data-i18n="share"></button>
+        <button type="submit" class="btn ghost" data-i18n="close"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
