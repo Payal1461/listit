@@ -42,6 +42,6 @@ pytest
 - [x] Orders, payments, dashboard API
 - [x] AI order parser (Hindi / Hinglish), tested on a 42-sentence set
 - [x] Follow-up questions for missing details, read-back, confirm to save
-- [ ] "Who still has to pay me?" and payment reminder drafts
+- [x] "Who still has to pay me?" (`POST /ask`) and payment reminder drafts (`POST /reminders/draft`)
 - [ ] Voice input and output
 - [ ] Mobile-friendly UI
