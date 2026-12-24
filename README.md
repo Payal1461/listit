@@ -19,7 +19,11 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
-Open http://127.0.0.1:8000/docs to try the API.
+Open http://127.0.0.1:8000 for the app, or http://127.0.0.1:8000/docs to try the API.
+
+**Voice** uses the browser's built-in speech tools, so use **Chrome** (or Safari) and allow the
+microphone. It works on `localhost`; to use it from a phone the page must be served over **HTTPS**.
+Typing works everywhere.
 
 ## AI setup
 1. Copy `.env.example` to `.env` and add your `GEMINI_API_KEY` (from Google AI Studio).
@@ -43,5 +47,5 @@ pytest
 - [x] AI order parser (Hindi / Hinglish), tested on a 42-sentence set
 - [x] Follow-up questions for missing details, read-back, confirm to save
 - [x] "Who still has to pay me?" (`POST /ask`) and payment reminder drafts (`POST /reminders/draft`)
-- [ ] Voice input and output
-- [ ] Mobile-friendly UI
+- [x] Voice input and output (browser speech), mobile-friendly screen in Hindi and English
+- [ ] Deploy a demo link (HTTPS)
