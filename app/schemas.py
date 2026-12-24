@@ -48,11 +48,6 @@ class CustomerDue(BaseModel):
     order_ids: list[int]
 
 
-class DashboardOut(BaseModel):
-    to_deliver: list[OrderOut]
-    money_due: list[CustomerDue]
-    # Filled in a later commit, once AI drafts exist
-    please_confirm: list[dict] = []
 
 
 class ParseRequest(BaseModel):
@@ -76,3 +71,48 @@ class OrderDraft(BaseModel):
     due_date: date | None = None
     # Required details that are still unknown or doubtful
     missing_fields: list[str] = []
+
+
+class Question(BaseModel):
+    field: str
+    text_en: str
+    text_hi: str
+
+
+class DraftOut(OrderDraft):
+    draft_id: int
+    status: str
+    next_question: Question | None = None
+    read_back_en: str | None = None
+    read_back_hi: str | None = None
+    ready_to_confirm: bool = False
+
+
+class DraftAnswer(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+
+
+class DraftEdit(BaseModel):
+    """Direct corrections from the screen. Only the fields you send are changed."""
+
+    customer_name: str | None = Field(default=None, min_length=1, max_length=100)
+    items: list[DraftItem] | None = None
+    total_amount: int | None = Field(default=None, ge=0)
+    amount_paid: int | None = Field(default=None, ge=0)
+    due_date: date | None = None
+
+
+class DraftSummary(BaseModel):
+    draft_id: int
+    customer_name: str | None
+    original_text: str
+    missing_fields: list[str]
+    next_question_en: str | None
+    next_question_hi: str | None
+    read_back_hi: str | None
+
+
+class DashboardOut(BaseModel):
+    to_deliver: list[OrderOut]
+    money_due: list[CustomerDue]
+    please_confirm: list[DraftSummary]

@@ -102,6 +102,22 @@ def _check_date(value: str | None, today: date) -> date | None:
     return d
 
 
+def compute_missing(
+    name: str | None, items: list[DraftItem], total: int | None, paid: int
+) -> list[str]:
+    """Which required details are still unknown or don't add up. Plain code."""
+    missing: list[str] = []
+    if name is None:
+        missing.append("customer_name")
+    if not items:
+        missing.append("items")
+    if total is None:
+        missing.append("total_amount")
+    elif paid > total:
+        missing.append("amount_paid")  # doesn't add up: ask the owner
+    return missing
+
+
 def build_draft(raw: RawParse, text: str, today: date) -> OrderDraft:
     items = [
         DraftItem(name=i.name.strip(), quantity=i.quantity or 1, unit_price=i.unit_price)
@@ -111,16 +127,8 @@ def build_draft(raw: RawParse, text: str, today: date) -> OrderDraft:
     total, paid = resolve_amounts(items, raw.total_amount, raw.amount_paid, raw.amount_pending)
     due = _check_date(raw.due_date, today)
 
-    missing: list[str] = []
     name = (raw.customer_name or "").strip() or None
-    if name is None:
-        missing.append("customer_name")
-    if not items:
-        missing.append("items")
-    if total is None:
-        missing.append("total_amount")
-    elif paid > total:
-        missing.append("amount_paid")  # doesn't add up: ask the owner
+    missing = compute_missing(name, items, total, paid)
     if raw.due_date and due is None:
         missing.append("due_date")  # AI gave a date that is invalid or in the past
 

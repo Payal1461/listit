@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app import models, schemas
 from app.database import get_db
 from app.routers.orders import to_out
-from app.services import calculator
+from app.services import calculator, drafts
 
 router = APIRouter(tags=["dashboard"])
 
@@ -31,7 +31,12 @@ def dashboard(db: Session = Depends(get_db)):
             entry["order_ids"].append(o.id)
     money_due = sorted(by_customer.values(), key=lambda e: -e["total_balance"])
 
+    open_drafts = db.scalars(
+        select(models.Draft).where(models.Draft.status == "open").order_by(models.Draft.id.desc())
+    ).all()
+
     return schemas.DashboardOut(
         to_deliver=[to_out(o) for o in pending],
         money_due=[schemas.CustomerDue(**e) for e in money_due],
+        please_confirm=[drafts.to_summary(d) for d in open_drafts],
     )

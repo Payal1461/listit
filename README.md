@@ -13,7 +13,6 @@ speech into structured fields. Totals and dues are plain code. Nothing is saved
 without the owner's confirmation.
 
 ## Run it
-Requires **Python 3.10 or newer**.
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -42,7 +41,7 @@ pytest
 ## Roadmap
 - [x] Orders, payments, dashboard API
 - [x] AI order parser (Hindi / Hinglish), tested on a 42-sentence set
-- [ ] Follow-up questions for missing details
+- [x] Follow-up questions for missing details, read-back, confirm to save
 - [ ] "Who still has to pay me?" and payment reminder drafts
 - [ ] Voice input and output
 - [ ] Mobile-friendly UI

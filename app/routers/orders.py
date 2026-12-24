@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import models, schemas
 from app.database import get_db
 from app.services import calculator
+from app.services.order_service import create_order_record
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -21,18 +22,6 @@ def to_out(order: models.Order) -> schemas.OrderOut:
         due_date=order.due_date,
         status=order.status,
     )
-
-
-def get_or_create_customer(db: Session, name: str) -> models.Customer:
-    clean = " ".join(name.split())
-    customer = db.scalar(
-        select(models.Customer).where(func.lower(models.Customer.name) == clean.lower())
-    )
-    if customer is None:
-        customer = models.Customer(name=clean)
-        db.add(customer)
-        db.flush()
-    return customer
 
 
 def get_order_or_404(db: Session, order_id: int) -> models.Order:
@@ -56,14 +45,14 @@ def create_order(payload: schemas.OrderCreate, db: Session = Depends(get_db)):
     if payload.amount_paid > total:
         raise HTTPException(status_code=422, detail="Amount paid is more than the total.")
 
-    customer = get_or_create_customer(db, payload.customer_name)
-    order = models.Order(customer_id=customer.id, total_amount=total, due_date=payload.due_date)
-    order.items = [models.OrderItem(**i) for i in items]
-    if payload.amount_paid:
-        order.payments = [models.Payment(amount=payload.amount_paid)]
-    db.add(order)
-    db.commit()
-    db.refresh(order)
+    order = create_order_record(
+        db,
+        customer_name=payload.customer_name,
+        items=items,
+        total_amount=total,
+        amount_paid=payload.amount_paid,
+        due_date=payload.due_date,
+    )
     return to_out(order)
 
 

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app import models  # noqa: F401  (registers tables)
 from app.database import Base, engine
-from app.routers import dashboard, orders, parse
+from app.routers import dashboard, drafts, orders, parse
 
 
 @asynccontextmanager
@@ -19,6 +19,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(parse.router)
+app.include_router(drafts.router)
 app.include_router(orders.router)
 app.include_router(dashboard.router)
 

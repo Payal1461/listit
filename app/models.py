@@ -1,7 +1,7 @@
 """Database tables. Money is stored as whole rupees (int)."""
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -59,3 +59,14 @@ class Payment(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
     order: Mapped[Order] = relationship(back_populates="payments")
+
+
+class Draft(Base):
+    """An order the AI has understood but the owner has not confirmed yet."""
+
+    __tablename__ = "drafts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    data: Mapped[str] = mapped_column(Text)  # OrderDraft as JSON
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open | confirmed | cancelled
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
