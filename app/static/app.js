@@ -669,7 +669,7 @@
     });
 
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); // warm up the voice list
-    applyLanguage("hi");
+    applyLanguage("en");
     setMic("idle");
     if (!Recognition) setStatus(t("micUnsupported"));
   }
