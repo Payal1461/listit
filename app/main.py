@@ -17,7 +17,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Parcha API",
+    title="ListAI API",
     description="Voice-first order list for very small sellers.",
     lifespan=lifespan,
 )

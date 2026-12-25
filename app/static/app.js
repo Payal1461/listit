@@ -6,7 +6,7 @@
   // ---------------------------------------------------------------- text
   const T = {
     hi: {
-      tagline: "आप बोलिए, पर्चा तैयार",
+      tagline: "आप बोलिए, लिस्ट तैयार",
       micLabel: "बोलकर ऑर्डर लिखिए",
       tapToSpeak: "दबाइए और बोलिए",
       listening: "सुन रहे हैं… बोलिए",
@@ -46,7 +46,7 @@
       oneAnswer: "जवाब लिखिए।",
     },
     en: {
-      tagline: "Speak, and the slip is ready",
+      tagline: "Speak, and the list is ready",
       micLabel: "Speak to write an order",
       tapToSpeak: "Tap and speak",
       listening: "Listening… speak now",

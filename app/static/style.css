@@ -1,5 +1,5 @@
-/* Parcha: soft lavender dusk. Serif headings, handwritten accents. */
-:root{--night:#1b1a2e;--slate:#3a3b55;--mauve:#877787;--rose:#bb9d95;--blush:#eee3de;--lilac:#d8ccd6;--card:#fbf7f5;--red:#8c2f45;
+/* Parcha: muted greens. Serif headings, handwritten accents. */
+:root{--night:#233d3b;--slate:#3f5c57;--mauve:#7d968f;--rose:#d9bd73;--blush:#f3f1ea;--lilac:#dfe7e1;--card:#fbfaf6;--red:#8c2f45;
 --serif:"Newsreader","Tiro Devanagari Hindi",Georgia,serif;--hand:"Dancing Script","Kalam",cursive;--body:"Hind",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:18px/1.6 var(--body);background:var(--blush);color:var(--night)}
@@ -8,7 +8,7 @@ h1,h2,h3,.hero-title{font-family:var(--serif);font-weight:600;line-height:1.2;ma
 :focus-visible{outline:3px solid var(--rose);outline-offset:3px}
 html[lang=hi] .l-en,html[lang=en] .l-hi{display:none}
 .top{display:flex;justify-content:space-between;align-items:center;padding:14px max(16px,calc(50% - 544px));background:var(--night);color:var(--blush)}
-.brand{display:flex;gap:10px;align-items:baseline}.brand-hi{margin:0;font-size:2.4rem}.brand-en{font:600 1.6rem var(--hand);color:var(--rose)}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:42px;height:42px;fill:none;stroke:var(--rose);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.brand-hi{margin:0;font-size:2.4rem}.brand-en{font:600 1.6rem var(--hand);color:var(--rose)}
 .lang{font:inherit;min-height:44px;padding:0 16px;border:1px solid var(--mauve);background:none;color:var(--blush);cursor:pointer}
 .lang[aria-pressed=true]{background:var(--blush);color:var(--night)}
 .hero{position:relative;overflow:hidden;background:var(--night);color:var(--blush);text-align:center;padding:40px 16px 56px}
@@ -19,7 +19,7 @@ html[lang=hi] .l-en,html[lang=en] .l-hi{display:none}
 .hero-title{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:400;margin-bottom:28px}
 .mic{width:164px;height:164px;border-radius:50%;border:10px solid var(--slate);background:var(--blush);color:var(--night);cursor:pointer}
 .mic[data-state=listening]{background:var(--rose);animation:pulse 1.2s infinite}.mic[data-state=busy]{opacity:.6}
-@keyframes pulse{50%{box-shadow:0 0 0 18px #bb9d9540}}
+@keyframes pulse{50%{box-shadow:0 0 0 18px #d9bd7340}}
 .textrow,.answer-row,.payform{display:flex;flex-wrap:wrap;gap:8px}.hero .textrow{max-width:640px;margin:auto}
 input,select,textarea{font:inherit;min-height:52px;padding:8px 14px;border:1px solid var(--mauve);border-radius:10px;background:var(--card);color:var(--night);min-width:0;width:100%}
 .textrow input,.answer-row input,.payform input{flex:1 1 180px;width:auto}
@@ -45,7 +45,7 @@ h2{font-size:1.8rem}.book>h2{display:flex;align-items:center;gap:12px}
 .actions,.selects{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .edit-grid{display:grid;gap:10px}.item-row{display:grid;grid-template-columns:1fr 80px 52px;gap:8px}
 .stamp-wrap{text-align:center;padding:16px}.stamp{display:inline-block;font:600 2.4rem var(--hand);border:3px double var(--slate);border-radius:12px;padding:4px 24px;transform:rotate(-6deg)}
-dialog{border:0;border-radius:18px;padding:22px;width:min(520px,92vw);background:var(--blush);color:var(--night)}dialog::backdrop{background:#1b1a2ecc}
+dialog{border:0;border-radius:18px;padding:22px;width:min(520px,92vw);background:var(--blush);color:var(--night)}dialog::backdrop{background:#233d3bcc}
 .note{font-size:.9rem;color:var(--slate)}
 .toast{position:fixed;z-index:20;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--night);color:#fff;padding:12px 20px;border-radius:10px}.toast.error{background:var(--red)}
 .foot-big{background:var(--lilac);border-top:6px solid var(--rose);padding:64px 16px 40px;text-align:center;font-family:var(--serif)}
