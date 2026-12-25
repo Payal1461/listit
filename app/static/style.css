@@ -54,3 +54,7 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(520px,92vw);background
 .steps{list-style:none;padding:0;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:40px 0}
 .steps .ic{width:84px;height:84px}.sign{font:600 1.6rem var(--hand);border-top:1px solid var(--mauve);padding-top:20px;margin-top:40px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.people{max-width:1120px;margin:32px auto 0;padding:0 16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.people:not(:has(figure)){display:none}.people figure{margin:0;text-align:center}
+.people img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:120px 120px 18px 18px;border:6px solid var(--card)}
+.people figcaption{font:600 1.6rem var(--hand);margin-top:6px}
