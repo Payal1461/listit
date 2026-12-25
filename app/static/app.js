@@ -103,6 +103,7 @@
     recog: null,
     listening: false,
     reminderTarget: null,
+    reminderRequest: 0,
   };
 
   // ------------------------------------------------------------- helpers
@@ -264,12 +265,13 @@
     else setStatus(t("noSpeech"));
   }
 
+  // Whole words only, so "dhanyavaad" is not read as "han" (yes).
   function classifyYesNo(text) {
-    const s = (text || "").toLowerCase();
-    const no = ["नहीं", "नही", "nahi", "nahin", "galat", "गलत", "no", "cancel", "रद्द"];
-    const yes = ["हाँ", "हां", "हा", "haan", "han", "ha ", "sahi", "सही", "theek", "ठीक", "yes", "ok", "okay", "correct", "confirm", "सेव"];
-    if (no.some((w) => s.includes(w))) return "no";
-    if (yes.some((w) => (s + " ").includes(w))) return "yes";
+    const words = (text || "").toLowerCase().split(/[\s,.!?।]+/);
+    const no = ["नहीं", "नही", "nahi", "nahin", "galat", "गलत", "no", "not", "mat", "मत", "cancel", "रद्द"];
+    const yes = ["हाँ", "हां", "हा", "haan", "han", "ha", "sahi", "सही", "theek", "ठीक", "yes", "ok", "okay", "correct", "confirm", "save", "सेव"];
+    if (words.some((w) => no.includes(w))) return "no";
+    if (words.some((w) => yes.includes(w))) return "yes";
     return null;
   }
 
@@ -310,6 +312,7 @@
       state.editing = false;
       state.draft = await api("/orders/parse", { method: "POST", body: { text } });
       renderDraft();
+      $("#draft").scrollIntoView({ behavior: "smooth", block: "nearest" });
       refreshDashboard();
       setMic("idle");
       await converse(token, 0, false);
@@ -578,8 +581,10 @@
     const dlg = $("#reminder");
     const body = { customer_name: state.reminderTarget, language: $("#r-lang").value, tone: $("#r-tone").value };
     $("#r-message").value = "…";
+    const request = ++state.reminderRequest;
     try {
       const r = await api("/reminders/draft", { method: "POST", body });
+      if (request !== state.reminderRequest) return dlg;
       $("#r-message").value = r.message;
       $("#r-source").textContent = r.source === "ai" ? t("aiWrote") : t("templateMsg");
     } catch (e) { $("#r-message").value = ""; showError(e); }
