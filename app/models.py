@@ -70,3 +70,15 @@ class Draft(Base):
     data: Mapped[str] = mapped_column(Text)  # OrderDraft as JSON
     status: Mapped[str] = mapped_column(String(20), default="open")  # open | confirmed | cancelled
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+
+
+class Profile(Base):
+    """The seller's own details. One row until login exists."""
+    __tablename__ = "profiles"
+
+    owner_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str] = mapped_column(String(10), default="")
+    business_name: Mapped[str] = mapped_column(String(100), default="")
+    business_type: Mapped[str] = mapped_column(String(20), default="other")
+    state: Mapped[str] = mapped_column(String(60))

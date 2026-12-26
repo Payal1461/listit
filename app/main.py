@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers tables)
 from app.database import Base, engine
-from app.routers import ask, dashboard, drafts, orders, parse, payments, reminders
+from app.routers import ask, dashboard, drafts, orders, parse, payments, profile, reminders
 
 
 @asynccontextmanager
@@ -17,7 +17,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="ListAI API",
+    title="ListIt API",
     description="Voice-first order list for very small sellers.",
     lifespan=lifespan,
 )
@@ -28,6 +28,7 @@ app.include_router(dashboard.router)
 app.include_router(ask.router)
 app.include_router(reminders.router)
 app.include_router(payments.router)
+app.include_router(profile.router)
 
 
 @app.get("/health", tags=["meta"])

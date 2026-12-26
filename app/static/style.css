@@ -58,3 +58,6 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(520px,92vw);background
 .people:not(:has(figure)){display:none}.people figure{margin:0;text-align:center}
 .people img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:120px 120px 18px 18px;border:6px solid var(--card)}
 .people figcaption{font:600 1.6rem var(--hand);margin-top:6px}
+.brand-hi em{font-family:var(--hand);font-style:normal;color:var(--rose);font-size:1.25em}
+.brand-hi small{display:block;font:400 1rem var(--serif);letter-spacing:.35em;line-height:1.2}
+#profile-open{margin-left:auto;margin-right:12px}
