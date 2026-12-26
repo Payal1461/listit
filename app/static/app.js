@@ -612,6 +612,7 @@
   // ------------------------------------------------------------ language
   function applyLanguage(code) {
     state.ui = code;
+    try { localStorage.setItem("lang", code); } catch (e) {}
     document.documentElement.lang = code;
     document.querySelectorAll("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
     document.querySelectorAll("[data-i18n-ph]").forEach((n) => n.setAttribute("placeholder", t(n.dataset.i18nPh)));
@@ -669,7 +670,9 @@
     });
 
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); // warm up the voice list
-    applyLanguage("en");
+    let saved = "en";
+    try { saved = localStorage.getItem("lang") || "en"; } catch (e) {}
+    applyLanguage(saved);
     setMic("idle");
     if (!Recognition) setStatus(t("micUnsupported"));
   }
