@@ -18,8 +18,11 @@
   };
   document.querySelector("#profile-open").addEventListener("click", open);
   // First visit: ask for the profile before anything else.
-  fetch("/profile").then((r) => (r.ok ? r.json() : undefined)).then((p) => { if (p === null) open(); }).catch(() => {});
-  document.querySelector("#profile-close").addEventListener("click", () => dialog.close());
+  const unlock = () => document.body.classList.remove("locked");
+  // Lists stay hidden until a profile exists.
+  fetch("/profile").then((r) => (r.ok ? r.json() : undefined)).then((p) => { if (p) unlock(); else open(); }).catch(open);
+  dialog.addEventListener("cancel", (e) => { if (document.body.classList.contains("locked")) e.preventDefault(); });
+  document.querySelector("#profile-close").addEventListener("click", () => { if (document.body.classList.contains("locked")) location.href = "/"; else dialog.close(); });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
@@ -30,6 +33,7 @@
       });
       if (!response.ok) throw new Error();
       say("सेव हो गया।", "Saved.");
+      if (document.body.classList.contains("locked")) { unlock(); dialog.close(); }
     } catch { say("सेव नहीं हुआ। जानकारी जाँचें।", "Not saved. Check the details."); }
   });
 })();

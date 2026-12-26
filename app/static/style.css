@@ -88,3 +88,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .cols{max-width:1000px;margin:56px auto;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));text-align:left;font-size:1.15rem}
 .cols h3{font-size:1.5rem;border-bottom:3px solid var(--rose);padding-bottom:8px}.cols a{color:var(--night)}
 .wordmark{font:600 clamp(3rem,11vw,8rem)/1.3 var(--serif);border-top:1px solid var(--mauve);margin:0;padding-top:16px}
+html{scroll-behavior:smooth}
+body.locked .layout,body.locked #text-form,body.locked #mic{display:none}
+.menu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.menu a{color:var(--blush);text-decoration:none;font-weight:600;padding:8px 14px;border:1px solid var(--slate);border-radius:30px}
+.menu a:hover{background:var(--rose);color:var(--night)}
+.top{flex-wrap:wrap;gap:12px}
+.site-foot{background:var(--night);color:var(--blush);border-top:8px solid var(--rose);padding:64px max(24px,calc(50% - 544px)) 28px}
+.foot-top{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center;font-size:1.2rem;margin-bottom:40px}
+.logo-big{margin:0;font:600 4.5rem/1 var(--serif)}.logo-big em{color:var(--rose)}.logo-big small{display:block;font-size:1.5rem;margin-top:8px}
+.site-foot .menu{justify-content:flex-start;border-block:1px solid var(--slate);padding:20px 0}
+.copy{margin:20px 0 0;color:var(--mauve)}

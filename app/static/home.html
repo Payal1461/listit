@@ -14,7 +14,7 @@
 <body>
   <header class="top">
     <div class="brand"><h1 class="brand-hi">List<em>It</em><small lang="hi">लिस्टइट</small></h1></div>
-    <span class="tools"><button type="button" class="btn switch" id="switch">हिंदी</button><a class="btn cta" href="/app"><span class="l-en">Open ListIt</span><span class="l-hi">लिस्टइट खोलें</span></a></span>
+    <nav class="menu"><a href="#"><span class="l-en">Home</span><span class="l-hi">होम</span></a><a href="#how"><span class="l-en">How it works</span><span class="l-hi">कैसे काम करता है</span></a><a href="#trust"><span class="l-en">Trust</span><span class="l-hi">भरोसा</span></a><a href="#about"><span class="l-en">About</span><span class="l-hi">हमारे बारे में</span></a><a href="/app"><span class="l-en">Profile & lists</span><span class="l-hi">प्रोफ़ाइल और लिस्ट</span></a></nav><span class="tools"><button type="button" class="btn switch" id="switch">हिंदी</button><a class="btn cta" href="/app"><span class="l-en">Open ListIt</span><span class="l-hi">लिस्टइट खोलें</span></a></span>
   </header>
   <section class="hero land">
     <p class="script"><span class="l-en">Namaste!</span><span class="l-hi">नमस्ते!</span></p>
@@ -25,20 +25,18 @@
   </section>
   <div class="people"><figure><img src="/static/photos/tailor.jpg" alt="A woman tailoring" onerror="this.parentNode.remove()"></figure><figure><img src="/static/photos/baker.jpg" alt="Two women at work" onerror="this.parentNode.remove()"></figure><figure><img src="/static/photos/tiffin.jpg" alt="Tailors in their shop" onerror="this.parentNode.remove()"></figure></div>
   <main class="wrap land-main">
-    <h2><span class="l-en">How it works</span><span class="l-hi">यह कैसे काम करता है</span></h2>
+    <h2 id="how"><span class="l-en">How it works</span><span class="l-hi">यह कैसे काम करता है</span></h2>
     <ul class="steps"><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><h3><span class="l-en">1. Say the order</span><span class="l-hi">1. ऑर्डर बोलिए</span></h3><p><span class="l-en">Speak or type it, the way you would tell a friend.</span><span class="l-hi">जैसे किसी दोस्त को बताते हैं, वैसे बोलिए या लिखिए।</span></p></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg><h3><span class="l-en">2. Check it</span><span class="l-hi">2. जाँचिए</span></h3><p><span class="l-en">ListIt reads it back. Nothing is saved until you say yes.</span><span class="l-hi">लिस्टइट पढ़कर सुनाता है। आपकी “हाँ” के बिना कुछ सेव नहीं होता।</span></p></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11M7 9h11M7 4c9 0 9 10 0 10l8 7"/></svg><h3><span class="l-en">3. Track your money</span><span class="l-hi">3. पैसों का हिसाब रखें</span></h3><p><span class="l-en">See which customers still owe you, and write them a polite reminder.</span><span class="l-hi">देखिए किस ग्राहक का पैसा बाकी है, और उन्हें विनम्र रिमाइंडर लिखिए।</span></p></li></ul>
-    <h2><span class="l-en">Why you can trust it</span><span class="l-hi">भरोसा क्यों करें</span></h2>
+    <h2 id="trust"><span class="l-en">Why you can trust it</span><span class="l-hi">भरोसा क्यों करें</span></h2>
     <ul class="steps cards"><li><h3><span class="l-en">You decide</span><span class="l-hi">फ़ैसला आपका</span></h3><p><span class="l-en">Orders are saved only after you confirm them.</span><span class="l-hi">आपके पक्का करने पर ही ऑर्डर सेव होते हैं।</span></p></li><li><h3><span class="l-en">You send</span><span class="l-hi">भेजेंगे आप</span></h3><p><span class="l-en">Reminders are drafts. ListIt never messages your customers itself.</span><span class="l-hi">रिमाइंडर सिर्फ़ मसौदा है। लिस्टइट खुद ग्राहकों को संदेश नहीं भेजता।</span></p></li><li><h3><span class="l-en">Clear about data</span><span class="l-hi">डेटा की साफ़ जानकारी</span></h3><p><span class="l-en">Orders are kept in our database. Google Gemini reads the order text, and your browser may process your voice.</span><span class="l-hi">ऑर्डर हमारे डेटाबेस में रहते हैं। ऑर्डर का पाठ Google Gemini पढ़ता है, और आवाज़ आपका ब्राउज़र समझ सकता है।</span></p></li></ul>
   </main>
-  <footer class="foot-big huge">
-    <p class="script big"><span class="l-en">You speak, the list is ready</span><span class="l-hi">आप बोलिए, लिस्ट तैयार</span></p>
-    <a class="btn primary big-cta" href="/app"><span class="l-en">Create your profile</span><span class="l-hi">अपनी प्रोफ़ाइल बनाएँ</span></a>
-    <div class="cols">
-      <div><h3><span class="l-en">About ListIt</span><span class="l-hi">लिस्टइट के बारे में</span></h3><p><span class="l-en">A voice-first order list for very small sellers. Orders taken by phone or in person, and the money still due, stay in one place.</span><span class="l-hi">छोटे विक्रेताओं के लिए बोलकर चलने वाली ऑर्डर लिस्ट। फ़ोन या सामने मिले ऑर्डर और बाकी पैसे एक जगह।</span></p></div>
-      <div><h3><span class="l-en">Made for</span><span class="l-hi">किनके लिए</span></h3><p><span class="l-en">Home bakers<br>Tailors<br>Tiffin cooks<br>Other small sellers</span><span class="l-hi">घर के बेकर<br>दर्ज़ी<br>टिफ़िन वाले<br>अन्य छोटे विक्रेता</span></p></div>
-      <div><h3><span class="l-en">Explore</span><span class="l-hi">और देखें</span></h3><p><a href="/app"><span class="l-en">Open ListIt</span><span class="l-hi">लिस्टइट खोलें</span></a><br><a href="#"><span class="l-en">Back to top</span><span class="l-hi">ऊपर जाएँ</span></a></p></div>
+  <footer class="site-foot" id="about">
+    <div class="foot-top">
+      <p class="logo-big" translate="no">List<em>It</em><small lang="hi">लिस्टइट</small></p>
+      <p><span class="l-en">A voice-first order list for home bakers, tailors, tiffin cooks and other small sellers. Built for the GHCI 27 Hackathon.</span><span class="l-hi">घर के बेकर, दर्ज़ी, टिफ़िन वाले और छोटे विक्रेताओं के लिए बोलकर चलने वाली ऑर्डर लिस्ट। GHCI 27 हैकाथॉन के लिए बनाया गया।</span></p>
     </div>
-    <p class="wordmark" translate="no">List<em>It</em> · लिस्टइट</p>
+    <nav class="menu"><a href="#"><span class="l-en">Home</span><span class="l-hi">होम</span></a><a href="#how"><span class="l-en">How it works</span><span class="l-hi">कैसे काम करता है</span></a><a href="#trust"><span class="l-en">Trust</span><span class="l-hi">भरोसा</span></a><a href="#about"><span class="l-en">About</span><span class="l-hi">हमारे बारे में</span></a><a href="/app"><span class="l-en">Profile & lists</span><span class="l-hi">प्रोफ़ाइल और लिस्ट</span></a></nav>
+    <p class="copy">© 2026 ListIt</p>
   </footer>
   <script>
   (() => {
