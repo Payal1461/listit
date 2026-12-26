@@ -160,27 +160,7 @@ h2[id],footer[id],#facts{scroll-margin-top:210px}
 .top .btn.switch,.top .lang{color:var(--blush);background:transparent;border-color:var(--blush)}
 .top .lang[aria-pressed=true]{background:var(--blush);color:var(--night)}
 .top .btn.cta{color:#141414;border-color:var(--rose)}
-/* calmer one-row menu and two-column first screen */
-.top{flex-wrap:nowrap;padding:10px max(24px,calc(50% - 620px));gap:20px;border-bottom:1px solid #d9bd7366}
-.top .brand-hi{font-size:2.4rem}
-.top .menu{order:0;width:auto;flex:1;flex-wrap:nowrap;justify-content:center;gap:4px}
-.top .menu a{flex:0 0 auto;border:0;border-bottom:3px solid transparent;border-radius:0;padding:14px 14px;font-size:1.2rem;white-space:nowrap}
-.top .menu a:hover{background:transparent;color:var(--rose);border-bottom-color:var(--rose)}
-.top .menu a[href="/app"]{display:none}
-.top .btn,.top .lang{min-height:56px;padding:0 24px;font-size:1.2rem;border-radius:40px;white-space:nowrap}
-.land{min-height:calc(100vh - 100px);align-content:center;background:radial-gradient(circle at 80% 40%,#35524c 0,var(--night) 55%)}
-@media(min-width:1000px){
-.land{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:56px;text-align:left;padding:48px max(32px,calc(50% - 600px))}
-.land>*{grid-column:1;justify-self:start}
-.land .hero-title{font-size:clamp(3rem,5vw,4.8rem);min-height:3.6em;margin:8px 0 16px}
-.land .demo{grid-column:2;grid-row:1/span 4;align-self:center;justify-self:stretch;margin:0;padding:36px 28px;min-height:340px;background:#ffffff12;border:1px solid #d9bd7366;border-radius:32px;box-shadow:0 30px 60px #0005}
-.demo p{font-size:1.35rem;min-height:3.4em}
-.demo .ticket{padding:26px 24px}}
-@media(max-width:999px){.top{flex-wrap:wrap}.top .menu{order:3;width:100%;flex:auto;justify-content:flex-start;overflow-x:auto}}
-/* cream menu bar only */
-.top{background:var(--blush);color:var(--night);border-bottom:2px solid var(--rose)}
-.top .brand-hi em,.top .logo{color:var(--rose);stroke:var(--rose)}
-.top .menu a,.top .btn.switch,.top .lang{color:var(--night)}
-.top .menu a:hover{color:var(--night)}
-.top .btn.switch,.top .lang{border-color:var(--night)}
+/* cream menu bar: background only, text darkened so it can be read */
+.top{background:var(--blush);color:var(--night)}
+.top .menu a,.top .btn.switch,.top .lang{color:var(--night);border-color:var(--night)}
 .top .lang[aria-pressed=true]{background:var(--night);color:var(--blush)}
