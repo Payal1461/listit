@@ -107,3 +107,16 @@ body.locked .layout,body.locked #text-form,body.locked #mic{display:none}
 .dot span{color:var(--rose);font-weight:600}
 @keyframes pop{to{scale:1.06}}
 @media(max-width:520px){.sketch{height:520px}.dot{zoom:.8}}
+.impact{max-width:1180px;margin:auto;padding:56px 20px;display:grid;gap:48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:center}
+.huge-title{font-size:clamp(3rem,7vw,5.5rem);text-transform:uppercase;line-height:1.05}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.tabs button{font:600 1.1rem var(--body);padding:14px 30px;border:1px solid var(--lilac);border-radius:10px;background:var(--card);color:var(--night);cursor:pointer;box-shadow:0 6px 16px #233d3b1a}
+.tabs button[aria-pressed=true]{background:var(--rose)}
+.nums{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.nums b{display:block;font:600 clamp(2rem,4.5vw,3.6rem) var(--serif);border-bottom:5px solid var(--rose)}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.tile{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:10px;background:var(--lilac);color:var(--slate);font:600 .8rem var(--body)}
+.tile.hot{background:var(--night);color:var(--blush);cursor:pointer;animation:bob 1.6s ease-in-out infinite alternate}
+.tile.hot::before{content:"📍";display:block}.tile.sel{background:var(--rose);color:var(--night)}
+@keyframes bob{to{translate:0 -6px}}
+.picked{font:600 1.5rem var(--serif);text-align:center}
