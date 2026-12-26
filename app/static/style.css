@@ -120,3 +120,19 @@ body.locked .layout,body.locked #text-form,body.locked #mic{display:none}
 .tile.hot::before{content:"📍";display:block}.tile.sel{background:var(--rose);color:var(--night)}
 @keyframes bob{to{translate:0 -6px}}
 .picked{font:600 1.5rem var(--serif);text-align:center}
+/* sticky menu, bigger buttons and footer */
+.top{position:sticky;top:0;z-index:15;box-shadow:0 6px 18px #0003}
+h2[id],footer[id]{scroll-margin-top:120px}
+.writing::after{content:none}
+.btn{min-height:60px;padding:0 28px;font-size:1.15rem}
+.btn.small{min-height:52px;padding:0 20px;font-size:1.05rem}.btn.icon{width:64px;padding:0}
+.big-cta{min-height:78px;padding:0 56px;font-size:1.5rem}
+.menu a{font-size:1.15rem;padding:12px 22px}
+.lang{min-height:52px;padding:0 22px;font-size:1.1rem}
+.tabs button{font-size:1.3rem;padding:18px 40px}
+.site-foot{padding-top:110px;padding-bottom:56px;min-height:70vh;display:flex;flex-direction:column;justify-content:center}
+.foot-top{font-size:1.45rem;margin-bottom:64px}
+.logo-big{font-size:clamp(5rem,12vw,8.5rem)}.logo-big small{font-size:2.2rem}
+.site-foot .menu{padding:36px 0;gap:14px}.site-foot .menu a{font-size:1.35rem;padding:16px 28px}
+.copy{margin-top:40px;font-size:1.1rem}
+@media(max-width:700px){.top .menu{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.top .menu a{white-space:nowrap}}
