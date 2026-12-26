@@ -5,7 +5,7 @@
   const message = document.querySelector("#profile-msg");
   const say = (hi, en) => { message.textContent = document.documentElement.lang === "hi" ? hi : en; };
 
-  document.querySelector("#profile-open").addEventListener("click", async () => {
+  const open = async () => {
     message.textContent = "";
     form.reset();
     dialog.showModal();
@@ -15,7 +15,10 @@
       const data = await response.json();
       for (const [key, value] of Object.entries(data || {})) form.elements[key].value = value;
     } catch { say("प्रोफ़ाइल नहीं खुली।", "Could not load your profile."); }
-  });
+  };
+  document.querySelector("#profile-open").addEventListener("click", open);
+  // First visit: ask for the profile before anything else.
+  fetch("/profile").then((r) => (r.ok ? r.json() : undefined)).then((p) => { if (p === null) open(); }).catch(() => {});
   document.querySelector("#profile-close").addEventListener("click", () => dialog.close());
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

@@ -42,4 +42,9 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 @app.get("/", include_in_schema=False)
 def home():
+    return FileResponse(STATIC_DIR / "home.html")
+
+
+@app.get("/app", include_in_schema=False)
+def seller_app():
     return FileResponse(STATIC_DIR / "index.html")
