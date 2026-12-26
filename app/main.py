@@ -45,6 +45,11 @@ def home():
     return FileResponse(STATIC_DIR / "home.html")
 
 
+@app.get("/facts", include_in_schema=False)
+def facts():
+    return FileResponse(STATIC_DIR / "facts.html")
+
+
 @app.get("/app", include_in_schema=False)
 def seller_app():
     return FileResponse(STATIC_DIR / "index.html")

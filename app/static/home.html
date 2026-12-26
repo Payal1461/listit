@@ -14,7 +14,7 @@
 <body>
   <header class="top">
     <div class="brand"><h1 class="brand-hi">List<em>It</em><small lang="hi">लिस्टइट</small></h1></div>
-    <nav class="menu"><a href="#"><span class="l-en">Home</span><span class="l-hi">होम</span></a><a href="#how"><span class="l-en">How it works</span><span class="l-hi">कैसे काम करता है</span></a><a href="#trust"><span class="l-en">Trust</span><span class="l-hi">भरोसा</span></a><a href="#about"><span class="l-en">About</span><span class="l-hi">हमारे बारे में</span></a><a href="/app"><span class="l-en">Profile & lists</span><span class="l-hi">प्रोफ़ाइल और लिस्ट</span></a></nav><span class="tools"><button type="button" class="btn switch" id="switch">हिंदी</button><a class="btn cta" href="/app"><span class="l-en">Open ListIt</span><span class="l-hi">लिस्टइट खोलें</span></a></span>
+    <nav class="menu"><a href="#"><span class="l-en">Home</span><span class="l-hi">होम</span></a><a href="#how"><span class="l-en">How it works</span><span class="l-hi">कैसे काम करता है</span></a><a href="#trust"><span class="l-en">Trust</span><span class="l-hi">भरोसा</span></a><a href="#about"><span class="l-en">About</span><span class="l-hi">हमारे बारे में</span></a><a href="/facts"><span class="l-en">Facts</span><span class="l-hi">आँकड़े</span></a><a href="/app"><span class="l-en">Profile & lists</span><span class="l-hi">प्रोफ़ाइल और लिस्ट</span></a></nav><span class="tools"><button type="button" class="btn switch" id="switch">हिंदी</button><a class="btn cta" href="/app"><span class="l-en">Open ListIt</span><span class="l-hi">लिस्टइट खोलें</span></a></span>
   </header>
   <section class="hero land">
     <p class="script"><span class="l-en">Namaste!</span><span class="l-hi">नमस्ते!</span></p>
@@ -35,7 +35,7 @@
       <p class="logo-big" translate="no">List<em>It</em><small lang="hi">लिस्टइट</small></p>
       <p><span class="l-en">A voice-first order list for home bakers, tailors, tiffin cooks and other small sellers. Built for the GHCI 27 Hackathon.</span><span class="l-hi">घर के बेकर, दर्ज़ी, टिफ़िन वाले और छोटे विक्रेताओं के लिए बोलकर चलने वाली ऑर्डर लिस्ट। GHCI 27 हैकाथॉन के लिए बनाया गया।</span></p>
     </div>
-    <nav class="menu"><a href="#"><span class="l-en">Home</span><span class="l-hi">होम</span></a><a href="#how"><span class="l-en">How it works</span><span class="l-hi">कैसे काम करता है</span></a><a href="#trust"><span class="l-en">Trust</span><span class="l-hi">भरोसा</span></a><a href="#about"><span class="l-en">About</span><span class="l-hi">हमारे बारे में</span></a><a href="/app"><span class="l-en">Profile & lists</span><span class="l-hi">प्रोफ़ाइल और लिस्ट</span></a></nav>
+    <nav class="menu"><a href="#"><span class="l-en">Home</span><span class="l-hi">होम</span></a><a href="#how"><span class="l-en">How it works</span><span class="l-hi">कैसे काम करता है</span></a><a href="#trust"><span class="l-en">Trust</span><span class="l-hi">भरोसा</span></a><a href="#about"><span class="l-en">About</span><span class="l-hi">हमारे बारे में</span></a><a href="/facts"><span class="l-en">Facts</span><span class="l-hi">आँकड़े</span></a><a href="/app"><span class="l-en">Profile & lists</span><span class="l-hi">प्रोफ़ाइल और लिस्ट</span></a></nav>
     <p class="copy">© 2026 ListIt</p>
   </footer>
   <script>
@@ -73,5 +73,27 @@
     document.querySelectorAll(".steps li, .people figure").forEach((el) => { el.classList.add("reveal"); seen.observe(el); });
   })();
   </script>
+<script>
+(() => {
+  const title = document.querySelector(".hero-title");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const parts = [...title.children].map((el) => ({ el, lines: el.innerHTML.split("<br>") }));
+  let timer;
+  function write() {
+    clearInterval(timer);
+    const lang = document.documentElement.lang === "hi" ? 1 : 0;
+    const { el, lines } = parts[lang];
+    const chars = [...new Intl.Segmenter().segment(lines.join("\n"))].map((s) => s.segment);
+    let n = 0;
+    el.textContent = ""; el.classList.add("writing");
+    timer = setInterval(() => {
+      el.textContent = chars.slice(0, ++n).join("");
+      if (n >= chars.length) { clearInterval(timer); el.classList.remove("writing"); }
+    }, 75);
+  }
+  new MutationObserver(write).observe(document.documentElement, { attributeFilter: ["lang"] });
+  write();
+})();
+</script>
 </body>
 </html>
