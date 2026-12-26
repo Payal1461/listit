@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers tables)
@@ -47,7 +47,7 @@ def home():
 
 @app.get("/facts", include_in_schema=False)
 def facts():
-    return FileResponse(STATIC_DIR / "facts.html")
+    return RedirectResponse("/#facts")
 
 
 @app.get("/app", include_in_schema=False)
