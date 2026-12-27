@@ -6,12 +6,14 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
+from app.tenancy import Owned
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class Customer(Base):
+class Customer(Owned, Base):
     __tablename__ = "customers"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -19,7 +21,7 @@ class Customer(Base):
     orders: Mapped[list["Order"]] = relationship(back_populates="customer")
 
 
-class Order(Base):
+class Order(Owned, Base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -61,7 +63,7 @@ class Payment(Base):
     order: Mapped[Order] = relationship(back_populates="payments")
 
 
-class Draft(Base):
+class Draft(Owned, Base):
     """An order the AI has understood but the owner has not confirmed yet."""
 
     __tablename__ = "drafts"

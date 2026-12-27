@@ -18,11 +18,17 @@
   };
   document.querySelector("#profile-open").addEventListener("click", open);
   // First visit: ask for the profile before anything else.
-  const unlock = () => document.body.classList.remove("locked");
-  // Lists stay hidden until a profile exists.
-  fetch("/profile").then((r) => (r.ok ? r.json() : undefined)).then((p) => { if (p) unlock(); else open(); }).catch(open);
-  dialog.addEventListener("cancel", (e) => { if (document.body.classList.contains("locked")) e.preventDefault(); });
-  document.querySelector("#profile-close").addEventListener("click", () => { if (document.body.classList.contains("locked")) location.href = "/"; else dialog.close(); });
+  // No profile yet: a gentle reminder, never a block.
+  const banner = document.createElement("button");
+  banner.type = "button";
+  banner.className = "btn cta";
+  banner.style.cssText = "display:block;margin:16px auto";
+  banner.textContent = "Complete your profile (प्रोफ़ाइल पूरी करें)";
+  banner.addEventListener("click", open);
+  fetch("/profile").then((r) => (r.ok ? r.json() : undefined)).then((p) => {
+    if (p === null) document.querySelector("header.top").after(banner);
+  }).catch(() => {});
+  document.querySelector("#profile-close").addEventListener("click", () => dialog.close());
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
@@ -33,7 +39,7 @@
       });
       if (!response.ok) throw new Error();
       say("सेव हो गया।", "Saved.");
-      if (document.body.classList.contains("locked")) { unlock(); dialog.close(); }
+      banner.remove();
     } catch { say("सेव नहीं हुआ। जानकारी जाँचें।", "Not saved. Check the details."); }
   });
 })();

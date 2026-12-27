@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Profile
+from app.tenancy import current_owner
 
 router = APIRouter(prefix="/profile", tags=["profile"])
-OWNER = "local"
 
 
 class ProfileData(BaseModel):
@@ -24,12 +24,12 @@ class ProfileData(BaseModel):
 
 @router.get("", response_model=ProfileData | None)
 def get_profile(db: Session = Depends(get_db)):
-    return db.get(Profile, OWNER)
+    return db.get(Profile, current_owner.get())
 
 
 @router.put("", response_model=ProfileData)
 def save_profile(data: ProfileData, db: Session = Depends(get_db)):
-    profile = db.get(Profile, OWNER) or Profile(owner_id=OWNER)
+    profile = db.get(Profile, current_owner.get()) or Profile(owner_id=current_owner.get())
     for key, value in data.model_dump().items():
         setattr(profile, key, value)
     db.add(profile)

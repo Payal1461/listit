@@ -1,11 +1,13 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers tables)
+from app.auth import require_user, router as auth_router
+from app.tenancy import add_owner_columns
 from app.database import Base, engine
 from app.routers import ask, dashboard, drafts, orders, parse, payments, profile, reminders
 
@@ -13,6 +15,7 @@ from app.routers import ask, dashboard, drafts, orders, parse, payments, profile
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    add_owner_columns(engine)
     yield
 
 
@@ -21,14 +24,16 @@ app = FastAPI(
     description="Voice-first order list for very small sellers.",
     lifespan=lifespan,
 )
-app.include_router(parse.router)
-app.include_router(drafts.router)
-app.include_router(orders.router)
-app.include_router(dashboard.router)
-app.include_router(ask.router)
-app.include_router(reminders.router)
-app.include_router(payments.router)
-app.include_router(profile.router)
+signed_in = [Depends(require_user)]
+app.include_router(auth_router)
+app.include_router(parse.router, dependencies=signed_in)
+app.include_router(drafts.router, dependencies=signed_in)
+app.include_router(orders.router, dependencies=signed_in)
+app.include_router(dashboard.router, dependencies=signed_in)
+app.include_router(ask.router, dependencies=signed_in)
+app.include_router(reminders.router, dependencies=signed_in)
+app.include_router(payments.router, dependencies=signed_in)
+app.include_router(profile.router, dependencies=signed_in)
 
 
 @app.get("/health", tags=["meta"])

@@ -26,3 +26,10 @@ def client():
     app.dependency_overrides[get_db] = override_get_db
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _login_off(monkeypatch):
+    """Tests run without login even if .env has Firebase values."""
+    for name in ("FIREBASE_API_KEY", "FIREBASE_AUTH_DOMAIN", "FIREBASE_PROJECT_ID"):
+        monkeypatch.delenv(name, raising=False)
