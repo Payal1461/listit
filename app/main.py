@@ -6,6 +6,8 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers tables)
+from app.routers import history
+from app.services.cleanup import purge_old_drafts
 from app.auth import require_user, router as auth_router
 from app.tenancy import add_owner_columns
 from app.database import Base, engine
@@ -16,6 +18,7 @@ from app.routers import ask, dashboard, drafts, orders, parse, payments, profile
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     add_owner_columns(engine)
+    purge_old_drafts(engine)
     yield
 
 
@@ -26,6 +29,7 @@ app = FastAPI(
 )
 signed_in = [Depends(require_user)]
 app.include_router(auth_router)
+app.include_router(history.router, dependencies=[Depends(require_user)])
 app.include_router(parse.router, dependencies=signed_in)
 app.include_router(drafts.router, dependencies=signed_in)
 app.include_router(orders.router, dependencies=signed_in)
@@ -58,3 +62,10 @@ def facts():
 @app.get("/app", include_in_schema=False)
 def seller_app():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.middleware("http")
+async def always_check_for_new_files(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
