@@ -25,8 +25,7 @@
   .gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;padding:16px;background:#14201fcc}
   .card{width:min(400px,100%);display:grid;gap:12px;padding:28px;background:#fff;color:#141414;border-radius:20px;box-shadow:0 30px 60px #0006;text-align:center}
   .card h2,.card p{margin:0}.card .btn{min-height:52px;font-size:1.05rem}
-  .card .tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .card [aria-pressed=true]{background:var(--night);color:#fff}
+  .card{margin:auto}.card input,.card select{min-height:48px}
   .card .link{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
   .card form,.card .verify{display:grid;gap:10px}.card [hidden]{display:none}`;
   document.head.append(style);
@@ -34,18 +33,22 @@
   const gate = document.createElement("div");
   gate.className = "gate";
   gate.innerHTML = `<div class="card" role="dialog" aria-label="Sign in">
-    <h2>Welcome to ListIt</h2>
+    <h2 id="title">Create your account</h2>
     <div class="main">
-      <div class="tabs2"><button type="button" class="btn" data-mode="in" aria-pressed="true">Sign in</button><button type="button" class="btn" data-mode="up" aria-pressed="false">Create account</button></div>
       <form>
-        <input name="name" placeholder="Your name (नाम)" autocomplete="name" hidden>
+        <input name="name" placeholder="Your name (नाम)" autocomplete="name" required>
         <input name="email" type="email" placeholder="Email (ईमेल)" autocomplete="email" required>
-        <input name="password" type="password" placeholder="Password, 6+ characters (पासवर्ड)" minlength="6" autocomplete="current-password" required>
-        <button class="btn primary" id="go">Sign in</button>
+        <input name="password" type="password" placeholder="Password, 6+ characters (पासवर्ड)" minlength="6" autocomplete="new-password" required>
+        <input name="business_name" placeholder="Business name (दुकान का नाम)" maxlength="100">
+        <select name="business_type" aria-label="Type of work"><option value="baker">Home baker (बेकर)</option><option value="tailor">Tailor (दर्ज़ी)</option><option value="tiffin">Tiffin service (टिफ़िन)</option><option value="other">Other (अन्य)</option></select>
+        <input name="state" placeholder="State (राज्य)" minlength="2" maxlength="60" required>
+        <input name="phone" type="tel" placeholder="Mobile, optional (मोबाइल)" pattern="[6-9][0-9]{9}" maxlength="10">
+        <button class="btn primary" id="go">Create account</button>
       </form>
-      <button type="button" class="link" id="forgot">Forgot password?</button>
+      <button type="button" class="link" id="forgot" hidden>Forgot password?</button>
       <p>or</p>
       <button type="button" class="btn" id="google">Continue with Google</button>
+      <p><span id="ask">Already have an account?</span> <button type="button" class="link" id="switch-mode">Log in</button></p>
     </div>
     <div class="verify" hidden>
       <p>We sent a verification link to your email. Open it, then come back. Check spam too.</p>
@@ -77,19 +80,22 @@
     firebase.initializeApp(conf);
     const service = firebase.auth();
     const form = $("form");
-    let mode = "in";
+    let mode = "up";
     let entered = false;
     let creating = false;
+    const signupOnly = ["name", "business_name", "business_type", "state", "phone"];
 
     const unverified = (user) => !user.emailVerified && user.providerData.every((p) => p.providerId === "password");
-    function show(user) {
+    async function show(user) {
       if (entered) return location.reload();
       const waiting = Boolean(user && unverified(user));
       $(".main").hidden = waiting;
       $(".verify").hidden = !waiting;
+      $("#title").textContent = waiting ? "Check your email" : mode === "up" ? "Create your account" : "Log in";
       if (!user || waiting) return;
       entered = true;
       auth = service;
+      await saveSignupDetails(user);
       gate.remove();
       const out = document.createElement("button");
       out.type = "button"; out.className = "lang"; out.textContent = "Sign out";
@@ -98,27 +104,50 @@
       ready();
     }
 
-    gate.querySelectorAll("[data-mode]").forEach((tab) => tab.addEventListener("click", () => {
-      mode = tab.dataset.mode;
-      gate.querySelectorAll("[data-mode]").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
-      form.elements.name.hidden = mode === "in";
-      form.elements.name.required = mode === "up";
-      $("#go").textContent = mode === "in" ? "Sign in" : "Create account";
-      $("#forgot").hidden = mode === "up";
+    // Details typed at sign-up are saved as the profile once the email is verified.
+    async function saveSignupDetails(user) {
+      const key = "signup:" + user.email.toLowerCase();
+      try {
+        const details = localStorage.getItem(key);
+        if (!details) return;
+        const response = await plainFetch("/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await user.getIdToken()) },
+          body: details,
+        });
+        if (response.ok) localStorage.removeItem(key);
+      } catch (e) { /* the profile can be completed later */ }
+    }
+
+    $("#switch-mode").addEventListener("click", () => {
+      mode = mode === "up" ? "in" : "up";
+      const login = mode === "in";
+      for (const field of signupOnly) {
+        form.elements[field].hidden = login;
+        form.elements[field].disabled = login;
+      }
+      form.elements.password.autocomplete = login ? "current-password" : "new-password";
+      $("#title").textContent = login ? "Log in" : "Create your account";
+      $("#go").textContent = login ? "Log in" : "Create account";
+      $("#forgot").hidden = !login;
+      $("#ask").textContent = login ? "New to ListIt?" : "Already have an account?";
+      $("#switch-mode").textContent = login ? "Create account" : "Log in";
       say("");
-    }));
+    });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       say("");
       const { name, email, password } = form.elements;
+      const details = Object.fromEntries(signupOnly.map((field) => [field, form.elements[field].value.trim()]));
       run(async () => {
         if (mode === "in") return service.signInWithEmailAndPassword(email.value, password.value);
         creating = true;
         try {
           const { user } = await service.createUserWithEmailAndPassword(email.value, password.value);
+          try { localStorage.setItem("signup:" + user.email.toLowerCase(), JSON.stringify(details)); } catch (e) {}
           await user.updateProfile({ displayName: name.value.trim() });
           await user.sendEmailVerification();
-          show(user);
+          await show(user);
         } finally { creating = false; }
       });
     });
