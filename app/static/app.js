@@ -21,7 +21,7 @@
       confirm: "हाँ, सेव करें", edit: "बदलें", cancel: "रद्द करें", saveEdit: "बदलाव सेव करें", back: "वापस",
       answerPh: "यहाँ जवाब लिखिए", answerSend: "जवाब भेजिए", answerMic: "बोलकर जवाब दीजिए",
       askTitle: "कुछ पूछना है?", askPh: "जैसे: किसका पैसा बाकी है?", ask: "पूछिए",
-      toDeliver: "देना है", moneyDue: "पैसे बाकी", pleaseConfirm: "पक्का करना है",
+      toDeliver: "ग्राहक को देना है", moneyDue: "पैसे लेने हैं", pleaseConfirm: "पक्का करना है",
       emptyDeliver: "अभी कोई ऑर्डर देना नहीं है। ऊपर बोलकर नया ऑर्डर लिखिए।",
       emptyMoney: "किसी का पैसा बाकी नहीं है।",
       emptyConfirm: "कोई ऑर्डर पक्का करना बाकी नहीं है।",
@@ -61,7 +61,7 @@
       confirm: "Yes, save it", edit: "Change", cancel: "Discard", saveEdit: "Save changes", back: "Back",
       answerPh: "Type your answer", answerSend: "Send answer", answerMic: "Speak your answer",
       askTitle: "Want to ask something?", askPh: "e.g. Who still has to pay me?", ask: "Ask",
-      toDeliver: "To deliver", moneyDue: "Money due", pleaseConfirm: "Please confirm",
+      toDeliver: "Give to customer", moneyDue: "Get money", pleaseConfirm: "Please confirm",
       emptyDeliver: "Nothing to deliver yet. Speak above to add an order.",
       emptyMoney: "Nobody owes you anything.",
       emptyConfirm: "No orders waiting for confirmation.",
@@ -487,7 +487,7 @@
 
   // ----------------------------------------------------------- dashboard
   function renderDashboard(data) {
-    // To deliver
+    // Give to customer
     const dl = $("#list-deliver");
     $("#count-deliver").textContent = data.to_deliver.length;
     dl.replaceChildren(...(data.to_deliver.length ? data.to_deliver.map((o) =>
@@ -502,7 +502,7 @@
             try { await api(`/orders/${o.id}/deliver`, { method: "POST" }); toast(t("deliveredSaved")); refreshDashboard(); } catch (e) { showError(e); }
           } })))) : [el("li", { class: "empty", text: t("emptyDeliver") })]));
 
-    // Money due
+    // Get money
     const ml = $("#list-money");
     $("#count-money").textContent = data.money_due.length;
     ml.replaceChildren(...(data.money_due.length ? data.money_due.map((c) => {

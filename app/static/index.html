@@ -13,10 +13,10 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="/" aria-label="ListIt home">
       <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8h8M8 12h5"/></svg><h1 class="brand-hi" translate="no">List<em>It</em><small lang="hi">लिस्टइट</small></h1>
       
-    </div>
+    </a>
     <button type="button" class="lang" id="profile-open">👤 <span class="l-hi">प्रोफ़ाइल</span><span class="l-en">Profile</span></button>
     <div class="langs" role="group" aria-label="भाषा / Language">
       <button type="button" class="lang" data-lang="hi" aria-pressed="true">हिंदी</button>
@@ -41,11 +41,6 @@
         </form>
       </section>
 
-  <div class="people">
-    <figure><img src="/static/photos/baker.jpg" alt="Workshop workers" loading="lazy" onerror="this.parentNode.remove()"></figure>
-    <figure><img src="/static/photos/tailor.jpg" alt="Tailor" loading="lazy" onerror="this.parentNode.remove()"></figure>
-    <figure><img src="/static/photos/tiffin.jpg" alt="Tailor shop" loading="lazy" onerror="this.parentNode.remove()"></figure>
-  </div>
   <main class="layout">
     <div class="col-left">
       <section id="draft" class="slip draft" hidden aria-live="polite"></section>

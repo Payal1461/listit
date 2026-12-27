@@ -7,9 +7,9 @@
 - [x] Neon database connection
 
 ## To do, in order
-- [ ] Login with Firebase
-- [x] Profile (one shared profile until login): name, phone, business name, type and state
-- [ ] Each seller sees only their own data
+- [x] Login with Firebase
+- [x] Profile: name, phone, business name, type and state
+- [x] Each seller sees only their own data
 - [ ] Customer phone number, with send by WhatsApp or SMS
 - [ ] History of past orders and monthly money received
 - [ ] Scheme recommendations with official links
