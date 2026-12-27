@@ -49,3 +49,9 @@ pytest
 - [x] "Who still has to pay me?" (`POST /ask`) and payment reminder drafts (`POST /reminders/draft`)
 - [x] Voice input and output (browser speech), mobile-friendly screen in Hindi and English
 - [ ] Deploy a demo link (HTTPS)
+
+## India map (home page)
+The map on the home page is `app/static/india-map.svg`, built from state boundaries by
+`python scripts/build_india_map.py` (needs `pip install shapely numpy`). Boundary data comes from
+[india-maps-data](https://github.com/udit-001/india-maps-data). It shows India's boundary as India
+depicts it, so do not edit the outline by hand.
