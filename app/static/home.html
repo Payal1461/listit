@@ -38,9 +38,9 @@
       <p class="note"><span class="l-en">ASUSE 2025. Non-farm unincorporated businesses, excluding construction.</span><span class="l-hi">ASUSE 2025. गैर-कृषि अनिगमित कारोबार, निर्माण को छोड़कर।</span><br><a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2258362&amp;reg=3&amp;lang=1">MoSPI (PIB)</a> · <a href="https://insights.dataful.in/articles/indias-unincorporated-economy-what-district-level-data-reveals">Dataful</a></p>
     </section>
     <section>
-      <div class="tiles"><button type="button" class="tile" data-s="LA" style="grid-area:1/3">LA</button><button type="button" class="tile" data-s="JK" style="grid-area:1/2">JK</button><button type="button" class="tile" data-s="HP" style="grid-area:2/3">HP</button><button type="button" class="tile" data-s="PB" style="grid-area:2/2">PB</button><button type="button" class="tile" data-s="CH" style="grid-area:3/2">CH</button><button type="button" class="tile" data-s="UK" style="grid-area:3/4">UK</button><button type="button" class="tile" data-s="HR" style="grid-area:3/3">HR</button><button type="button" class="tile" data-s="DL" style="grid-area:4/3">DL</button><button type="button" class="tile" data-s="RJ" style="grid-area:4/2">RJ</button><button type="button" class="tile" data-s="UP" style="grid-area:4/4">UP</button><button type="button" class="tile" data-s="BR" style="grid-area:4/5">BR</button><button type="button" class="tile" data-s="SK" style="grid-area:3/6">SK</button><button type="button" class="tile" data-s="AR" style="grid-area:3/8">AR</button><button type="button" class="tile" data-s="AS" style="grid-area:4/7">AS</button><button type="button" class="tile" data-s="NL" style="grid-area:4/8">NL</button><button type="button" class="tile" data-s="GJ" style="grid-area:5/1">GJ</button><button type="button" class="tile" data-s="MP" style="grid-area:5/3">MP</button><button type="button" class="tile" data-s="JH" style="grid-area:5/5">JH</button><button type="button" class="tile" data-s="WB" style="grid-area:5/6">WB</button><button type="button" class="tile" data-s="ML" style="grid-area:5/7">ML</button><button type="button" class="tile" data-s="MN" style="grid-area:5/8">MN</button><button type="button" class="tile" data-s="DH" style="grid-area:6/1">DH</button><button type="button" class="tile" data-s="MH" style="grid-area:6/2">MH</button><button type="button" class="tile" data-s="CG" style="grid-area:6/4">CG</button><button type="button" class="tile" data-s="OD" style="grid-area:6/5">OD</button><button type="button" class="tile" data-s="TR" style="grid-area:6/7">TR</button><button type="button" class="tile" data-s="MZ" style="grid-area:6/8">MZ</button><button type="button" class="tile" data-s="GA" style="grid-area:7/2">GA</button><button type="button" class="tile" data-s="TS" style="grid-area:7/3">TS</button><button type="button" class="tile" data-s="AP" style="grid-area:7/4">AP</button><button type="button" class="tile" data-s="KA" style="grid-area:8/2">KA</button><button type="button" class="tile" data-s="TN" style="grid-area:9/3">TN</button><button type="button" class="tile" data-s="KL" style="grid-area:9/2">KL</button><button type="button" class="tile" data-s="PY" style="grid-area:8/4">PY</button><button type="button" class="tile" data-s="LD" style="grid-area:9/1">LD</button><button type="button" class="tile" data-s="AN" style="grid-area:9/6">AN</button></div>
+      <div class="india" id="india" role="group" aria-label="Map of India"><p class="note"><span class="l-en">Loading the map…</span><span class="l-hi">नक्शा खुल रहा है…</span></p></div>
       <p class="picked" id="picked" aria-live="polite"><span class="l-en">Tap a gold pin</span><span class="l-hi">सुनहरे पिन पर टैप करें</span></p>
-      <p class="note"><span class="l-en">Schematic tile map: positions are approximate, not borders.</span><span class="l-hi">रेखाचित्र नक्शा: जगहें अनुमानित हैं, सीमाएँ नहीं।</span></p>
+      <p class="note"><span class="l-en">Map of India with state and union territory boundaries, for illustration only. Boundary data: <a href="https://github.com/udit-001/india-maps-data">india-maps-data</a>.</span><span class="l-hi">राज्यों और केंद्र शासित प्रदेशों की सीमाओं वाला भारत का नक्शा, केवल उदाहरण के लिए। सीमा डेटा: <a href="https://github.com/udit-001/india-maps-data">india-maps-data</a>।</span></p>
     </section>
   </div>
   <footer class="site-foot" id="about">
@@ -110,9 +110,40 @@
 </script>
   <script>
   (() => {
-    const info = {"scale": {"UP": ["Uttar Pradesh", "1.09 crore businesses"], "WB": ["West Bengal", "1.04 crore businesses"], "MH": ["Maharashtra", "65.7 lakh businesses"], "TN": ["Tamil Nadu", "48.5 lakh businesses"], "BR": ["Bihar", "45.3 lakh businesses"]}, "women": {"TS": ["Telangana", "Nirmal district: 80% women-owned"], "MN": ["Manipur", "Imphal East: 71.7% women-owned"], "UK": ["Uttarakhand", "11.96% women-owned, the lowest"]}, "work": {"UP": ["Uttar Pradesh", "1.09 crore businesses"], "WB": ["West Bengal", "1.04 crore businesses"], "MH": ["Maharashtra", "65.7 lakh businesses"], "TN": ["Tamil Nadu", "48.5 lakh businesses"], "BR": ["Bihar", "45.3 lakh businesses"]}};
-    let tab = "scale";
+    // Full names, English and Hindi, for every state and union territory.
+    const NAMES = {
+      AN:["Andaman and Nicobar Islands","अंडमान और निकोबार द्वीप समूह"], AP:["Andhra Pradesh","आंध्र प्रदेश"],
+      AR:["Arunachal Pradesh","अरुणाचल प्रदेश"], AS:["Assam","असम"], BR:["Bihar","बिहार"],
+      CH:["Chandigarh","चंडीगढ़"], CG:["Chhattisgarh","छत्तीसगढ़"],
+      DH:["Dadra and Nagar Haveli and Daman and Diu","दादरा और नगर हवेली और दमन और दीव"],
+      DL:["Delhi","दिल्ली"], GA:["Goa","गोवा"], GJ:["Gujarat","गुजरात"], HR:["Haryana","हरियाणा"],
+      HP:["Himachal Pradesh","हिमाचल प्रदेश"], JK:["Jammu and Kashmir","जम्मू और कश्मीर"],
+      JH:["Jharkhand","झारखंड"], KA:["Karnataka","कर्नाटक"], KL:["Kerala","केरल"], LA:["Ladakh","लद्दाख"],
+      LD:["Lakshadweep","लक्षद्वीप"], MP:["Madhya Pradesh","मध्य प्रदेश"], MH:["Maharashtra","महाराष्ट्र"],
+      MN:["Manipur","मणिपुर"], ML:["Meghalaya","मेघालय"], MZ:["Mizoram","मिज़ोरम"], NL:["Nagaland","नागालैंड"],
+      OD:["Odisha","ओडिशा"], PY:["Puducherry","पुदुचेरी"], PB:["Punjab","पंजाब"], RJ:["Rajasthan","राजस्थान"],
+      SK:["Sikkim","सिक्किम"], TN:["Tamil Nadu","तमिलनाडु"], TS:["Telangana","तेलंगाना"], TR:["Tripura","त्रिपुरा"],
+      UP:["Uttar Pradesh","उत्तर प्रदेश"], UK:["Uttarakhand","उत्तराखंड"], WB:["West Bengal","पश्चिम बंगाल"]};
+    // The highlighted states and their figures (English, Hindi). Same numbers as before.
+    const BIG = {UP:["1.09 crore businesses","1.09 करोड़ कारोबार"], WB:["1.04 crore businesses","1.04 करोड़ कारोबार"],
+      MH:["65.7 lakh businesses","65.7 लाख कारोबार"], TN:["48.5 lakh businesses","48.5 लाख कारोबार"],
+      BR:["45.3 lakh businesses","45.3 लाख कारोबार"]};
+    const STATS = {scale: BIG, work: BIG, women: {
+      TS:["Nirmal district: 80% women-owned","निर्मल ज़िला: 80% महिलाओं के"],
+      MN:["Imphal East: 71.7% women-owned","इम्फाल पूर्व: 71.7% महिलाओं के"],
+      UK:["11.96% women-owned, the lowest","11.96% महिलाओं के, सबसे कम"]}};
+    const NO_FIGURE = ["no figure in this tab","इस टैब में कोई आँकड़ा नहीं"];
+    const MAP_LABEL = ["Map of India","भारत का नक्शा"];
+    const NS = "http://www.w3.org/2000/svg";
+    const box = document.getElementById("india"), picked = document.getElementById("picked");
+    let tab = "scale", code = null, svg = null;
     const all = (s) => document.querySelectorAll(s);
+    const lang = () => (document.documentElement.lang === "hi" ? 1 : 0);
+    const code_of = (el) => el.getAttribute("data-s");
+    const make = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const states = () => svg.querySelectorAll(".state");
+    const shape = (c) => svg.querySelector('path[data-s="' + c + '"]');
+
     function count(el) {
       const end = Number(el.dataset.n), digits = (el.dataset.n.split(".")[1] || "").length;
       let i = 0;
@@ -123,18 +154,74 @@
       all(".tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === name)));
       all(".nums").forEach((u) => (u.hidden = u.dataset.panel !== name));
       all('.nums[data-panel="' + name + '"] b').forEach(count);
-      all(".tile").forEach((t) => t.classList.toggle("hot", t.dataset.s in info[name]));
-      pick(Object.keys(info[name])[0]);
+      if (svg) paint();
     }
-    function pick(code) {
-      const found = info[tab][code];
-      if (!found) return;
-      all(".tile").forEach((t) => t.classList.toggle("sel", t.dataset.s === code));
-      document.getElementById("picked").textContent = found.join(": ");
+    // Highlight the states for this tab, put a gold pin on each, and pick the first one.
+    function paint() {
+      states().forEach((el) => el.classList.toggle("hot", code_of(el) in STATS[tab]));
+      const layer = svg.querySelector("#pins");
+      layer.replaceChildren();
+      for (const c of Object.keys(STATS[tab])) {
+        const at = shape(c);
+        const pin = make("g", {"class": "pin", "data-s": c, role: "button", tabindex: "0",
+          transform: "translate(" + at.getAttribute("data-cx") + " " + at.getAttribute("data-cy") + ")"});
+        pin.append(make("circle", {"class": "hit", r: "22", cy: "-12"}), make("circle", {"class": "ring", r: "9", cy: "-15"}),
+          make("path", {"class": "core", d: "M0 0C-5-7-9-10-9-15a9 9 0 1 1 18 0C9-10 5-7 0 0Z"}),
+          make("circle", {"class": "eye", r: "3.2", cy: "-15"}));
+        pin.addEventListener("click", () => pick(c));
+        pin.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c); } });
+        layer.append(pin);
+      }
+      words();
+      pick(Object.keys(STATS[tab])[0]);
+    }
+    // Names in the current language: hover text and screen reader labels.
+    function words() {
+      box.setAttribute("aria-label", MAP_LABEL[lang()]);
+      all("#india [data-s]").forEach((el) => {
+        const c = code_of(el), name = NAMES[c] && NAMES[c][lang()];
+        if (!name) return;
+        if (el.classList.contains("pin")) { el.setAttribute("aria-label", name); return; }
+        let title = el.querySelector("title");
+        if (!title) { title = make("title", {}); el.prepend(title); }
+        title.textContent = name;
+      });
+    }
+    function pick(c) {
+      if (!NAMES[c]) return;
+      code = c;
+      states().forEach((el) => el.classList.toggle("sel", code_of(el) === c));
+      const name = NAMES[c][lang()], figure = STATS[tab][c];
+      picked.textContent = name + ": " + (figure ? figure[lang()] : NO_FIGURE[lang()]);
+      // Name written on the map next to the chosen state
+      svg.querySelectorAll(".pin").forEach((el) => el.classList.toggle("sel", code_of(el) === c));
+      const at = shape(c);
+      const x = Number(at.getAttribute("data-cx")), y = Number(at.getAttribute("data-cy"));
+      const width = Number(svg.getAttribute("viewBox").split(" ")[2]);
+      svg.querySelectorAll(".pin-label").forEach((label) => {   // white outline copy + dark copy on top
+        label.textContent = name;
+        label.setAttribute("x", x); label.setAttribute("y", Math.max(y - 36, 22));
+        label.setAttribute("text-anchor", x > width * 0.7 ? "end" : x < width * 0.22 ? "start" : "middle");
+      });
+    }
+    async function load() {
+      try {
+        const reply = await fetch("/static/india-map.svg");
+        if (!reply.ok) throw new Error("map");
+        box.innerHTML = await reply.text();   // our own file, checked by a test
+        svg = box.querySelector("svg");
+        svg.append(make("g", {id: "pins"}), make("text", {id: "pin-halo", "class": "pin-label halo"}), make("text", {id: "pin-label", "class": "pin-label"}));
+        svg.querySelectorAll(".state").forEach((el) => el.addEventListener("click", () => pick(code_of(el))));
+        paint();
+      } catch (e) {
+        box.textContent = lang() ? "नक्शा नहीं खुला।" : "The map could not load.";
+      }
     }
     all(".tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
-    all(".tile").forEach((t) => t.addEventListener("click", () => pick(t.dataset.s)));
+    new MutationObserver(() => { if (svg) { words(); if (code) pick(code); } })
+      .observe(document.documentElement, {attributeFilter: ["lang"]});
     show(tab);
+    load();
   })();
   </script>
 </body>
