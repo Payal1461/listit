@@ -38,7 +38,7 @@
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
       if (!response.ok) throw new Error();
-      say("सेव हो गया।", "Saved.");
+      say("सेव हो गया।", "Saved."); setTimeout(() => dialog.close(), 900);
       banner.remove();
     } catch { say("सेव नहीं हुआ। जानकारी जाँचें।", "Not saved. Check the details."); }
   });
