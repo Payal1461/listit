@@ -1,4 +1,4 @@
-# ListAI: what is left
+# ListIt: what is left
 
 ## Done
 - [x] Order parsing, follow-up questions, confirm before saving
@@ -8,7 +8,7 @@
 
 ## To do, in order
 - [ ] Login with Firebase
-- [ ] Profile: name, phone, business name, type and state
+- [x] Profile (one shared profile until login): name, phone, business name, type and state
 - [ ] Each seller sees only their own data
 - [ ] Customer phone number, with send by WhatsApp or SMS
 - [ ] History of past orders and monthly money received
