@@ -26,3 +26,7 @@ def add_owner_columns(engine):
         if "owner_id" not in {c["name"] for c in inspect(engine).get_columns(table)}:
             with engine.begin() as connection:
                 connection.execute(text(f"ALTER TABLE {table} ADD COLUMN owner_id VARCHAR(128) NOT NULL DEFAULT 'local'"))
+
+    if "delivered_at" not in {c["name"] for c in inspect(engine).get_columns("orders")}:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE orders ADD COLUMN delivered_at TIMESTAMP"))

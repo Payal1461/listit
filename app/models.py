@@ -6,6 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
+from sqlalchemy import event
+
 from app.tenancy import Owned
 
 
@@ -31,6 +33,8 @@ class Order(Owned, Base):
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | delivered
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
     customer: Mapped[Customer] = relationship(back_populates="orders")
     items: Mapped[list["OrderItem"]] = relationship(
         back_populates="order", cascade="all, delete-orphan"
@@ -38,6 +42,12 @@ class Order(Owned, Base):
     payments: Mapped[list["Payment"]] = relationship(
         back_populates="order", cascade="all, delete-orphan"
     )
+
+
+@event.listens_for(Order.status, "set")
+def _note_delivery(order, value, _old, _initiator):
+    if value == "delivered" and order.delivered_at is None:
+        order.delivered_at = _now()
 
 
 class OrderItem(Base):

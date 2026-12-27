@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html translate="no" lang="en">
 <head>
+  <meta name="google" content="notranslate">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#233d3b">
@@ -21,7 +22,7 @@
     <h2 class="hero-title"><span class="l-en">Your orders and dues,<br>remembered for you</span><span class="l-hi">आपके ऑर्डर और बकाया,<br>हम याद रखेंगे</span></h2>
     <p class="lead"><span class="l-en">For home bakers, tailors, tiffin cooks and other small sellers.</span><span class="l-hi">घर के बेकर, दर्ज़ी, टिफ़िन वाले और छोटे विक्रेताओं के लिए।</span></p>
     <a class="btn cta big-cta" href="/app"><span class="l-en">Get started</span><span class="l-hi">शुरू करें</span></a>
-    <div class="demo" aria-hidden="true"><p id="said"></p><div class="ticket"><b id="who"></b><span id="what"></span><strong id="due"></strong></div></div>
+    <div class="demo" aria-hidden="true"><p id="said">🎙 Meena, 1 cake, Sunday, 700</p><div class="ticket in"><b id="who">Meena</b><span id="what">1 cake · Sunday</span><strong id="due">₹700 due</strong></div></div>
   </section>
   <div class="people"><figure><img src="/static/photos/tailor.jpg" alt="A woman tailoring" onerror="this.parentNode.remove()"></figure><figure><img src="/static/photos/baker.jpg" alt="Two women at work" onerror="this.parentNode.remove()"></figure><figure><img src="/static/photos/tiffin.jpg" alt="Tailors in their shop" onerror="this.parentNode.remove()"></figure></div>
   <main class="wrap land-main">
@@ -59,7 +60,7 @@
       hi: [["सुनीता, दो ब्लाउज़, शुक्रवार, 300 बाकी","सुनीता","2 ब्लाउज़ · शुक्रवार","₹300 बाकी"],["रवि, कल 5 टिफ़िन, 450","रवि","5 टिफ़िन · कल","₹450 बाकी"],["मीना, एक केक, रविवार, 700","मीना","1 केक · रविवार","₹700 बाकी"]]};
     const $ = (id) => document.getElementById(id);
     let n = 0, chars = 0, lang = "en";
-    try { lang = localStorage.getItem("lang") || "en"; } catch (e) {}
+    try { lang = localStorage.getItem("lang") === "hi" ? "hi" : "en"; } catch (e) {}
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function show() {
       const [said, who, what, due] = samples[lang][n % 3];

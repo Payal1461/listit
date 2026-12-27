@@ -177,3 +177,9 @@ h2[id],footer[id],#facts{scroll-margin-top:210px}
 .pin-label{font:600 21px var(--body);fill:var(--night);pointer-events:none}
 .pin-label.halo{fill:none;stroke:var(--card);stroke-width:6px;stroke-linejoin:round}
 @keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2);opacity:0}}
+/* screen after login: logo is not a blue link, and the order box fits on screen */
+.brand{color:inherit;text-decoration:none}
+.top a.brand{display:flex;gap:10px;align-items:center;margin-right:auto}
+.hero:not(.land){padding:20px 16px 28px}
+.hero:not(.land) .hero-title{font-size:clamp(2rem,4.5vw,3rem);min-height:0;margin-bottom:14px}
+.hero:not(.land) .mic{width:128px;height:128px}

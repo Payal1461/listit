@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app import models, schemas
 from app.database import get_db
 from app.services import drafts
+from app.services.direction import i_owe
 from app.services.ai_parser import ParseError, parse_order_text
 from app.services.llm import LLMClient, LLMError, get_llm
 
@@ -25,6 +26,8 @@ def parse_order(
 ):
     """Understand a spoken order and keep it as a DRAFT. It becomes a real order only
     after the owner confirms (POST /drafts/{id}/confirm)."""
+    if i_owe(payload.text):
+        raise HTTPException(422, "This is money YOU have to give (आपको देना है), so it was not saved under Get money.")
     try:
         draft = parse_order_text(payload.text, llm)
     except (LLMError, ParseError) as e:
