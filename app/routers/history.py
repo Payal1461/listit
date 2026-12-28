@@ -21,6 +21,8 @@ def history(db: Session = Depends(get_db)):
         result.append({
             "customer": o.customer.name,
             "items": ", ".join(f"{i.name} ×{i.quantity}" for i in o.items),
+            "lines": [{"name": i.name, "quantity": i.quantity} for i in o.items],
+            "delivered": o.status == "delivered",
             "total": o.total_amount,
             "balance": o.total_amount - sum(p.amount for p in o.payments),
             "events": [{"what": w, "at": t.isoformat()[:19] + "Z"} for w, t in sorted(events, key=lambda e: e[1])],
