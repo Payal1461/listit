@@ -5,10 +5,10 @@
   .book{border-radius:22px;padding:18px;border:2px solid var(--c);border-top-width:12px;background:var(--tint)}
   .book>h2{color:var(--c);flex-wrap:wrap}.book>h2 .ic{background:var(--c);color:#fff}
   .book::before{content:var(--say);display:block;font-weight:700;color:var(--c);margin-bottom:8px}
-  .book:has(#h-deliver){--c:#1d4f91;--tint:#eef4fc;--say:"📦 Things YOU must give (सामान देना है)"}
-  .book:has(#h-money){--c:#146c43;--tint:#eef8f1;--say:"⬇️ Money coming TO you (पैसे आने हैं)"}
-  .book:has(#h-owe){--c:#a12b2b;--tint:#fdf0ee;--say:"⬆️ Money going FROM you (पैसे जाने हैं)"}
-  .book:has(#h-confirm){--c:#8a5a00;--tint:#fff7e3;--say:"❓ Not saved yet (अभी सेव नहीं)"}`;
+  .book:has(#h-deliver){--c:#1d4f91;--tint:#eef4fc;--say:"Things YOU must give (सामान देना है)"}
+  .book:has(#h-money){--c:#146c43;--tint:#eef8f1;--say:"Money coming TO you (पैसे आने हैं)"}
+  .book:has(#h-owe){--c:#a12b2b;--tint:#fdf0ee;--say:"Money going FROM you (पैसे जाने हैं)"}
+  .book:has(#h-confirm){--c:#8a5a00;--tint:#fff7e3;--say:"Not saved yet (अभी सेव नहीं)"}`;
   document.head.append(style);
 
   const money = document.querySelector("#h-money").closest(".book");
@@ -58,6 +58,7 @@
         const said = JSON.parse(init.body).text;
         form.elements.person.value = (said.match(/(\S+)\s+(?:ko|को)(?=\s)/i) || said.match(/pay\s+([A-Za-z]+)/i) || [])[1] || "";
         form.elements.amount.value = (said.match(/\d{2,}/) || [""])[0];
+        box.hidden = false;
         box.scrollIntoView({ behavior: "smooth" });
         form.querySelector("button").focus({ preventScroll: true });
       }

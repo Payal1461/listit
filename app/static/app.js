@@ -21,7 +21,7 @@
       confirm: "हाँ, सेव करें", edit: "बदलें", cancel: "रद्द करें", saveEdit: "बदलाव सेव करें", back: "वापस",
       answerPh: "यहाँ जवाब लिखिए", answerSend: "जवाब भेजिए", answerMic: "बोलकर जवाब दीजिए",
       askTitle: "कुछ पूछना है?", askPh: "जैसे: किसका पैसा बाकी है?", ask: "पूछिए",
-      toDeliver: "ग्राहक को देना है", moneyDue: "पैसे लेने हैं", pleaseConfirm: "पक्का करना है",
+      toDeliver: "देना है", moneyDue: "पैसे बाकी", pleaseConfirm: "पक्का करना है",
       emptyDeliver: "अभी कोई ऑर्डर देना नहीं है। ऊपर बोलकर नया ऑर्डर लिखिए।",
       emptyMoney: "किसी का पैसा बाकी नहीं है।",
       emptyConfirm: "कोई ऑर्डर पक्का करना बाकी नहीं है।",

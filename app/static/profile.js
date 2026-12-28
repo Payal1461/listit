@@ -22,7 +22,7 @@
   function checkMissing() {
     const missing = fields.filter(([key]) => key !== "phone" && !profile?.[key]).map(([, label]) => label);
     if (!missing.length) return banner.remove();
-    banner.querySelector("span").textContent = "⚠️ Complete your profile. Missing: " + missing.join(", ");
+    banner.querySelector("span").textContent = "Complete your profile. Missing: " + missing.join(", ");
     document.body.prepend(banner);
   }
 

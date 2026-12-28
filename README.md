@@ -1,7 +1,7 @@
 # ListIt (लिस्टइट)
 A voice-first order list for very small sellers. Built for GHCI 27, Problem Statement 1.
 
-**Features:** speak or type an order (Hindi, Hinglish, English); confirm before saving; give-to-customer and get-money lists; history with monthly money received; reminders via WhatsApp or SMS (the seller presses send); scheme suggestions from fixed rules; Google or email sign-in.
+**Features:** speak or type an order (Hindi, Hinglish, English); confirm before saving; To Deliver, Money Due and Please Confirm lists; history with monthly money received; reminders via WhatsApp or SMS (the seller presses send); scheme suggestions from fixed rules; Google or email sign-in.
 
 **Stack:** FastAPI, SQLAlchemy, PostgreSQL (Neon), Google Gemini, Firebase Authentication, plain HTML/CSS/JS.
 

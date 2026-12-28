@@ -83,7 +83,7 @@
   page.className = "past";
   page.hidden = true;
   document.querySelector("header.top").after(tabs, page);
-  const views = [["📝 Today (आज)", null], ["📒 History (हिसाब)", history], ["🏛️ Schemes (योजना)", schemes]];
+  const views = [["Today (आज)", null], ["History (हिसाब)", history], ["Schemes (योजना)", schemes]];
   let request = 0;
   views.forEach(([label, render], index) => {
     const tab = add(tabs, "button", label);
@@ -112,7 +112,7 @@
   const key = () => "phone:" + (document.querySelector("#reminder-title")?.textContent || "");
   new MutationObserver(() => { if (dialog.open) phone.value = localStorage.getItem(key()) || ""; })
     .observe(dialog, { attributes: true, attributeFilter: ["open"] });
-  for (const [label, link] of [["💬 Send on WhatsApp", (n, t) => `https://wa.me/91${n}?text=${t}`], ["✉️ Send SMS", (n, t) => `sms:+91${n}?&body=${t}`]]) {
+  for (const [label, link] of [["Send on WhatsApp", (n, t) => `https://wa.me/91${n}?text=${t}`], ["✉️ Send SMS", (n, t) => `sms:+91${n}?&body=${t}`]]) {
     const button = add(row, "button", label, "btn primary");
     button.style.cssText = `flex:1;background:${label.includes("WhatsApp") ? "#146c43" : "#1d4f91"};border-color:transparent;color:#fff`;
     button.type = "button";

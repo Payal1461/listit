@@ -52,7 +52,7 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(STATIC_DIR / "home.html")
+    return FileResponse(STATIC_DIR / "home" / "index.html")
 
 
 @app.get("/facts", include_in_schema=False)
@@ -62,7 +62,7 @@ def facts():
 
 @app.get("/app", include_in_schema=False)
 def seller_app():
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "home" / "index.html")
 
 
 @app.middleware("http")
