@@ -34,6 +34,7 @@
   gate.className = "gate";
   gate.innerHTML = `<div class="card" role="dialog" aria-label="Sign in">
     <h2 id="title">Create your account</h2>
+    <p role="alert" id="msg" style="font-weight:700;color:#8c2f45">Loading sign-in…</p>
     <div class="main">
       <form>
         <input name="name" placeholder="Your name (नाम)" autocomplete="name" required>
@@ -56,7 +57,6 @@
       <button type="button" class="link" id="resend">Send again</button>
       <button type="button" class="link" id="other">Use another account</button>
     </div>
-    <p role="alert" id="msg"></p>
     <a href="/" style="color:inherit">Back to home</a>
   </div>`;
   const $ = (q) => gate.querySelector(q);
@@ -65,6 +65,7 @@
     "auth/invalid-credential": "Wrong email or password.",
     "auth/email-already-in-use": "This email already has an account. Please sign in.",
     "auth/weak-password": "Use at least 6 characters.",
+    "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups and try again.",
     "auth/popup-closed-by-user": "Google sign-in was closed.",
     "auth/too-many-requests": "Too many tries. Please wait a little.",
   };
@@ -80,6 +81,7 @@
     firebase.initializeApp(conf);
     const service = firebase.auth();
     const form = $("form");
+    say("");
     let mode = "up";
     let entered = false;
     let creating = false;
@@ -151,7 +153,7 @@
         } finally { creating = false; }
       });
     });
-    $("#google").addEventListener("click", () => run(() => service.signInWithPopup(new firebase.auth.GoogleAuthProvider())));
+    $("#google").addEventListener("click", () => { say("Opening Google… If no window appears, allow pop-ups."); run(() => service.signInWithPopup(new firebase.auth.GoogleAuthProvider())); });
     $("#forgot").addEventListener("click", () => run(async () => {
       const email = form.elements.email.value;
       if (!email) return say("Type your email first.");
