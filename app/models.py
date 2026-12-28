@@ -94,3 +94,13 @@ class Profile(Base):
     business_name: Mapped[str] = mapped_column(String(100), default="")
     business_type: Mapped[str] = mapped_column(String(20), default="other")
     state: Mapped[str] = mapped_column(String(60))
+
+
+class Debt(Owned, Base):
+    __tablename__ = "debts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    person: Mapped[str] = mapped_column(String(100))
+    amount: Mapped[int] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

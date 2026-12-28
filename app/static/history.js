@@ -112,8 +112,9 @@
   const key = () => "phone:" + (document.querySelector("#reminder-title")?.textContent || "");
   new MutationObserver(() => { if (dialog.open) phone.value = localStorage.getItem(key()) || ""; })
     .observe(dialog, { attributes: true, attributeFilter: ["open"] });
-  for (const [label, link] of [["WhatsApp", (n, t) => `https://wa.me/91${n}?text=${t}`], ["SMS", (n, t) => `sms:+91${n}?&body=${t}`]]) {
+  for (const [label, link] of [["💬 Send on WhatsApp", (n, t) => `https://wa.me/91${n}?text=${t}`], ["✉️ Send SMS", (n, t) => `sms:+91${n}?&body=${t}`]]) {
     const button = add(row, "button", label, "btn primary");
+    button.style.cssText = `flex:1;background:${label.includes("WhatsApp") ? "#146c43" : "#1d4f91"};border-color:transparent;color:#fff`;
     button.type = "button";
     button.addEventListener("click", () => {
       if (!/^[6-9]\d{9}$/.test(phone.value)) return phone.focus();

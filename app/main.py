@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registers tables)
-from app.routers import history
+from app.routers import debts, history
 from app.services.cleanup import purge_old_drafts
 from app.auth import require_user, router as auth_router
 from app.tenancy import add_owner_columns
@@ -29,6 +29,7 @@ app = FastAPI(
 )
 signed_in = [Depends(require_user)]
 app.include_router(auth_router)
+app.include_router(debts.router, dependencies=[Depends(require_user)])
 app.include_router(history.router, dependencies=[Depends(require_user)])
 app.include_router(parse.router, dependencies=signed_in)
 app.include_router(drafts.router, dependencies=signed_in)

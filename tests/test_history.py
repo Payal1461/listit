@@ -18,3 +18,11 @@ def test_history_records_events(client):
     row = client.get("/history").json()[0]
     assert row["balance"] == 400
     assert [e["what"] for e in row["events"]] == ["Order saved", "Received ₹100", "Delivered"]
+
+
+def test_debts_stay_separate_from_money_to_get(client):
+    made = client.post("/debts", json={"person": "Kunal", "amount": 500}).json()
+    assert client.get("/dashboard").json()["money_due"] == []
+    assert client.get("/debts").json()[0]["amount"] == 500
+    client.post(f"/debts/{made['id']}/paid")
+    assert client.get("/debts").json() == []

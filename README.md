@@ -9,4 +9,4 @@ A voice-first order list for very small sellers. Built for GHCI 27, Problem Stat
 
 **Accuracy:** 41 of 42 test sentences fully correct (written by us, not collected from sellers; see `evals/`).
 
-**Limits:** no "money I owe" list yet; customer phone numbers stay in the browser; not tested with real sellers.
+**Limits:** customer phone numbers stay in the browser; not tested with real sellers.
