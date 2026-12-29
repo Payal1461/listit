@@ -44,6 +44,10 @@ export default function Dashboard() {
   const [owe, setOwe] = useState({ person: "", amount: "" });
   const [remind, setRemind] = useState<any>(null);
   const [ledger, setLedger] = useState("");
+  const [alerts, setAlerts] = useState(false);
+  const [openDue, setOpenDue] = useState<number | null>(null);
+  const [told, setTold] = useState<number[]>([]);
+  const alerted = useRef(false);
 
   const load = useCallback(async () => {
     const [d, o, h, p] = await Promise.all([api("/dashboard"), api("/debts"), api("/history"), api("/profile")]);
@@ -166,11 +170,23 @@ export default function Dashboard() {
       : `Hello ${name}, this is a gentle reminder that ${money(balance)} is pending for your order (${what}). Please pay when you can. Thank you.`;
     return from ? `${body}\n- ${from}` : body;
   };
-  const reminder = (name: string, language = lang === "hi" ? "hindi" : "english") =>
-    setRemind((old: any) => ({ name, language, message: reminderText(name, language), phone: old?.name === name ? old.phone : stored("phone:" + name) }));
+  const deliveryText = (order: any, language: string) => {
+    const name = order.customer_name, what = order.items.map((i: any) => `${i.quantity} ${i.name}`).join(", ");
+    const from = [profile?.name, profile?.business_name].filter(Boolean).join(", ");
+    const late = order.due_date < day(0), now = order.due_date === day(0), next = order.due_date === day(1);
+    const date = (locale: string) => new Date(order.due_date + "T00:00").toLocaleDateString(locale, { day: "numeric", month: "long" });
+    const owed = order.balance > 0 ? money(order.balance) : "";
+    const body = language === "hindi" ? `नमस्ते ${name} जी, आपके ऑर्डर (${what}) की तारीख ${late ? `${date("hi-IN")} थी` : now ? "आज है" : next ? "कल है" : `${date("hi-IN")} है`}।${owed ? ` ${owed} बाकी हैं।` : ""} कब ले जाएँगे, बता दीजिए। धन्यवाद।`
+      : language === "hinglish" ? `Namaste ${name} ji, aapke order (${what}) ki date ${late ? `${date("en-IN")} thi` : now ? "aaj hai" : next ? "kal hai" : `${date("en-IN")} hai`}.${owed ? ` ${owed} baaki hain.` : ""} Kab le jaayenge, bata dijiye. Dhanyavaad.`
+      : `Hello ${name}, your order (${what}) ${late ? `was due on ${date("en-IN")}` : now ? "is due today" : next ? "is due tomorrow" : `is due on ${date("en-IN")}`}.${owed ? ` ${owed} is pending.` : ""} Please tell me when you can collect it. Thank you.`;
+    return from ? `${body}\n- ${from}` : body;
+  };
+  const reminder = (name: string, language = lang === "hi" ? "hindi" : "english", order: any = null) =>
+    setRemind((old: any) => ({ name, language, order, message: order ? deliveryText(order, language) : reminderText(name, language), phone: old?.name === name ? old.phone : stored("phone:" + name) }));
   const sendTo = (kind: "wa" | "sms") => {
     if (!/^[6-9]\d{9}$/.test(remind.phone)) return window.alert(t("Enter a 10 digit mobile number.", "10 अंकों का मोबाइल नंबर लिखें।"));
     localStorage.setItem("phone:" + remind.name, remind.phone);
+    if (remind.order) setTold((list) => [...list, remind.order.id]);
     const m = encodeURIComponent(remind.message);
     if (kind === "wa") window.open(`https://wa.me/91${remind.phone}?text=${m}`, "_blank");
     else window.location.href = `sms:+91${remind.phone}?&body=${m}`;
@@ -249,10 +265,12 @@ export default function Dashboard() {
   const list = (title: string, cards: any[], empty: string) => <><section className="section-heading"><h2>{title}</h2></section><section className="customer-list">{cards.length ? cards : <p>{search ? t("No match.", "कोई नाम नहीं मिला।") : empty}</p>}</section></>;
 
   const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const dueSoon = data.to_deliver.filter((o: any) => o.due_date && o.due_date <= day(1) && !pending.includes("d" + o.id));
-  const when = (due: string) => due < day(0) ? t("late", "देर हो गई") : due === day(0) ? t("today", "आज") : t("tomorrow", "कल");
+  const dueSoon = data.to_deliver.filter((o: any) => o.due_date && o.due_date <= day(2) && !pending.includes("d" + o.id));
+  const when = (due: string) => due < day(0) ? t("late", "देर हो गई") : due === day(0) ? t("today", "आज") : due === day(1) ? t("tomorrow", "कल") : t("day after tomorrow", "परसों");
   const dueWords = t("Deliver soon: ", "जल्दी देना है: ") + dueSoon.map((o: any) => `${o.customer_name}, ${items(o)}, ${when(o.due_date)}`).join(". ");
   const searching = search.trim() !== "";
+  // Show the alert once, each time the app is opened.
+  if (loaded && !alerted.current) { alerted.current = true; if (dueSoon.length) setAlerts(true); }
   const people = [...new Set([...history.map((o) => o.customer as string), ...debts.map((d) => d.person as string)])].filter(match);
   const personRow = (name: string) => { const theirs = history.filter((o) => o.customer === name); const owed = debts.filter((d) => d.person === name).reduce((s, d) => s + d.amount, 0); return <button className="li-box person-row" key={name} onClick={() => setLedger(name)}><h3>{name}</h3><span>{theirs.length} {t("orders", "ऑर्डर")} • {t("To get", "लेने हैं")} {money(theirs.reduce((s, o) => s + o.balance, 0))}{owed ? ` • ${t("To give", "देने हैं")} ${money(owed)}` : ""}</span></button>; };
   const searchBar = <div className="search-field"><Search size={24} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search a name", "नाम खोजें")} aria-label={t("Search a name", "नाम खोजें")} />{search && <button className="icon-button" aria-label="Clear" onClick={() => setSearch("")}><X size={20} /></button>}<button className="search-voice" onClick={searchByVoice}><Mic size={24} /> {t("Speak", "बोलिए")}</button></div>;
@@ -279,7 +297,7 @@ export default function Dashboard() {
         </div>
       </aside>
       <main className="main-content">
-        <header className="top-bar top"><a className="mobile-brand" href="/">ListIt</a><div className="top-bar-actions"><div className="language-switch"><button className={lang === "en" ? "language-active" : ""} onClick={() => setLang("en")}>EN</button><button className={lang === "hi" ? "language-active" : ""} onClick={() => setLang("hi")}>हिं</button></div><button className="avatar avatar-button" aria-label={t("Profile", "प्रोफ़ाइल")} onClick={() => setTab("profile")}>{initials}</button></div></header>
+        <header className="top-bar top"><a className="mobile-brand" href="/">ListIt</a><div className="top-bar-actions"><div className="language-switch"><button className={lang === "en" ? "language-active" : ""} onClick={() => setLang("en")}>EN</button><button className={lang === "hi" ? "language-active" : ""} onClick={() => setLang("hi")}>हिं</button></div>{dueSoon.length > 0 && <button className="due-bell" aria-label={t("Deliver soon", "जल्दी देना है")} onClick={() => setAlerts(true)}><BellRing size={22} /><span>{dueSoon.length}</span></button>}<button className="avatar avatar-button" aria-label={t("Profile", "प्रोफ़ाइल")} onClick={() => setTab("profile")}>{initials}</button></div></header>
         <div className="content-wrap">
           {notice && !sheet && <p className="li-notice" role="alert">{notice}</p>}
           {loaded && !profile && tab !== "profile" && <button className="li-notice" onClick={() => setTab("profile")}>{t("Complete your profile", "अपनी प्रोफ़ाइल पूरी करें")}</button>}
@@ -287,7 +305,7 @@ export default function Dashboard() {
             <section className="welcome-row"><div><h1>{t("Hello", "नमस्ते")}{profile ? `, ${profile.name}` : ""}</h1><p className="subheading">{t("Your orders and money, in one place.", "आपके ऑर्डर और पैसे, एक जगह।")}</p></div></section>
             {searchBar}
             {searching ? <section className="search-results">{people.length ? people.map(personRow) : <p>{t("No name found.", "कोई नाम नहीं मिला।")}</p>}</section> : <>
-            {dueSoon.length > 0 && <section className="li-box due-box" role="status"><div className="chart-head"><h3><BellRing size={24} /> {t("Deliver soon", "जल्दी देना है")}</h3>{listenButton(dueWords)}</div>{dueSoon.map((o: any) => <p key={o.id}><strong>{o.customer_name}</strong>: {items(o)} • {when(o.due_date)}</p>)}{profile?.phone && <a className="scheme-link" target="_blank" rel="noopener" href={`https://wa.me/91${profile.phone}?text=${encodeURIComponent(dueWords)}`}>{t("Send this to my WhatsApp", "यह मेरे WhatsApp पर भेजें")}</a>}</section>}
+            {dueSoon.length > 0 && <section className="li-box due-box" role="status"><div className="chart-head"><h3><BellRing size={24} /> {t("Deliver soon", "जल्दी देना है")}</h3>{listenButton(dueWords)}</div>{dueSoon.map((o: any) => <p key={o.id}><strong>{o.customer_name}</strong>: {items(o)} • {when(o.due_date)}</p>)}<button className="due-open" onClick={() => setAlerts(true)}>{t("Open and send reminders", "खोलिए और याद दिलाइए")}</button>{profile?.phone && <a className="scheme-link" target="_blank" rel="noopener" href={`https://wa.me/91${profile.phone}?text=${encodeURIComponent(dueWords)}`}>{t("Send this to my WhatsApp", "यह मेरे WhatsApp पर भेजें")}</a>}</section>}
             <section className="mic-hero"><button className={`mic-hero-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder()}><Mic size={64} /></button><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Press and speak", "दबाइए और बोलिए")}</h2><p>{t("Say an order, or ask “Who owes me money?”", "ऑर्डर बोलिए, या पूछिए “किसका पैसा बाकी है?”")}</p><button className="type-link" onClick={() => { setSheet(true); setDraft(null); setAnswer(null); setText(""); setNotice(""); }}>{t("Or type instead", "या लिखिए")}</button></section>
             <section className="totals-grid"><article className="total-card total-card--get"><span className="total-label">{t("You will get", "आपको मिलेंगे")}</span><div className="total-amount">{money(get)}</div></article><article className="total-card total-card--give"><span className="total-label">{t("You will give", "आपको देने हैं")}</span><div className="total-amount">{money(give)}</div></article></section>
             {receivedChart()}
@@ -324,6 +342,17 @@ export default function Dashboard() {
       {tab !== "today" && <button className="floating-mic" onClick={() => speakOrder()}><Mic size={30} /><span>{t("Speak an order", "ऑर्डर बोलिए")}</span></button>}
       <nav className="bottom-tabs">{navButton("today", "bottom-tab--active")}{navButton("history", "bottom-tab--active")}<button className="tab-mic" onClick={() => speakOrder()}><Mic size={34} /><span>{t("Speak", "बोलिए")}</span></button>{navButton("business", "bottom-tab--active")}{navButton("schemes", "bottom-tab--active")}</nav>
 
+      {alerts && dueSoon.length > 0 && <div className="modal-backdrop"><section className="capture-sheet" role="alertdialog" aria-label={t("Deliver soon", "जल्दी देना है")}>
+        <div className="sheet-header"><h2>{t(`${dueSoon.length} ${dueSoon.length === 1 ? "order" : "orders"} to deliver soon`, `${dueSoon.length} ऑर्डर जल्दी देने हैं`)}</h2><button className="icon-button" aria-label="Close" onClick={() => setAlerts(false)}><X size={24} /></button></div>
+        {listenButton(dueWords)}
+        {dueSoon.map((o: any) => <div className={`li-box due-item ${o.due_date < day(0) ? "due-item--late" : ""}`} key={o.id}>
+          <button className="due-row" aria-expanded={openDue === o.id} onClick={() => setOpenDue(openDue === o.id ? null : o.id)}><strong>{o.customer_name}</strong><span>{when(o.due_date)}{told.includes(o.id) ? " ✓" : ""}</span></button>
+          {openDue === o.id && <><p>{items(o)}</p><p>{t("Delivery date", "देने की तारीख")}: {new Date(o.due_date + "T00:00").toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long" })}</p><p>{t("Total", "कुल")} {money(o.total_amount)} • {t("Paid", "मिल गए")} {money(o.amount_paid)} • {t("To get", "लेने हैं")} {money(o.balance)}</p>
+            {told.includes(o.id) && <p>{t("Message opened. Did you press send?", "संदेश खोला गया। भेजें दबाया?")}</p>}
+            <div className="li-row due-actions"><button className="due-send" onClick={() => reminder(o.customer_name, undefined, o)}><MessageCircle size={20} /> {t("Send reminder", "याद दिलाएँ")}</button><button className="due-done" onClick={() => quietly("d" + o.id, () => api(`/orders/${o.id}/deliver`, {}))}><Check size={20} /> {t("Delivered", "दे दिया")}</button></div></>}
+        </div>)}
+      </section></div>}
+
       {ledger && <div className="modal-backdrop"><section className="capture-sheet" role="dialog">
         <div className="sheet-header"><h2>{ledger}</h2><button className="icon-button" aria-label="Close" onClick={() => setLedger("")}><X size={24} /></button></div>
         {history.filter((o) => o.customer === ledger).map(orderBox)}
@@ -341,7 +370,7 @@ export default function Dashboard() {
 
       {remind && <div className="modal-backdrop"><section className="capture-sheet" role="dialog">
         <div className="sheet-header"><h2>{t("Send reminder", "याद दिलाएँ")}</h2><button className="icon-button" aria-label="Close" onClick={() => setRemind(null)}><X size={24} /></button></div>
-        <div className="li-row"><select value={remind.language} onChange={(e) => reminder(remind.name, e.target.value)}><option value="hindi">{t("Hindi", "हिंदी")}</option><option value="hinglish">{t("Hinglish", "हिंग्लिश")}</option><option value="english">{t("English", "अंग्रेज़ी")}</option></select><input type="tel" maxLength={10} placeholder={t("Customer mobile", "ग्राहक का मोबाइल")} value={remind.phone} onChange={(e) => setRemind({ ...remind, phone: e.target.value })} /></div>
+        <div className="li-row"><select value={remind.language} onChange={(e) => reminder(remind.name, e.target.value, remind.order)}><option value="hindi">{t("Hindi", "हिंदी")}</option><option value="hinglish">{t("Hinglish", "हिंग्लिश")}</option><option value="english">{t("English", "अंग्रेज़ी")}</option></select><input type="tel" maxLength={10} placeholder={t("Customer mobile", "ग्राहक का मोबाइल")} value={remind.phone} onChange={(e) => setRemind({ ...remind, phone: e.target.value })} /></div>
         <textarea className="li-message" value={remind.message} onChange={(e) => setRemind({ ...remind, message: e.target.value })} />
         <div className="li-row send-row"><button className="send-wa" onClick={() => sendTo("wa")}>{t("Send on WhatsApp", "WhatsApp पर भेजें")}</button><button className="send-sms" onClick={() => sendTo("sms")}>{t("Send SMS", "SMS भेजें")}</button></div>
         <p className="small-note">{t("Your phone opens with the message ready. You press send.", "आपके फ़ोन में संदेश तैयार खुलेगा। भेजें आप दबाएँगी।")}</p>

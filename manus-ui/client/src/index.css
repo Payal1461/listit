@@ -497,3 +497,13 @@
 .mic-language { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
 .mic-language button { min-height: 48px; padding: 0 16px; border: 2px solid var(--green); border-radius: 12px; background: #fff; color: var(--green); font-weight: 700; }
 .mic-language button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.due-open, .due-send, .due-done { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.app-shell .due-open, .app-shell .due-send { background: #146c43; color: #fff; border: 0; }
+.due-done { background: #fff; color: #146c43; border: 2px solid #146c43; }
+.due-open { margin: 4px 14px 8px 0; }
+.due-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.due-item { margin-top: 12px; }
+.due-item--late { border: 3px solid #a33a2b; }
+.due-row { display: flex; width: 100%; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; background: none; border: 0; padding: 0; font-size: 20px; text-align: left; cursor: pointer; }
+.due-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #b08d3c; background: var(--gold-pale); cursor: pointer; }
+.due-bell span { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #a33a2b; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; }
