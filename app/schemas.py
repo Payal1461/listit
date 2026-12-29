@@ -111,6 +111,7 @@ class DraftSummary(BaseModel):
     next_question_en: str | None
     next_question_hi: str | None
     read_back_hi: str | None
+    read_back_en: str | None = None
 
 
 class DashboardOut(BaseModel):

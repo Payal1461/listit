@@ -29,6 +29,9 @@ def main():
 
     data = json.loads((HERE / "eval_set.json").read_text(encoding="utf-8"))
     today = date.fromisoformat(data["today"])
+    # An evaluation can wait out rate limits; the live app cannot.
+    from app.services.llm import GeminiClient
+    GeminiClient.MAX_TRIES, GeminiClient.RETRY_WAIT = 4, 8
     llm = get_llm()
 
     done: dict[int, dict] = {}

@@ -488,3 +488,15 @@
 .app-shell .side-rail .brand-lockup { margin-bottom: 26px; }
 :lang(hi) .eyebrow { letter-spacing: 0; }
 @media (max-width: 760px) { .landing-page .landing-copy { order: -1; } }
+
+.reminder-group { display: grid; gap: 8px; margin-right: auto; }
+.reminder-group > span { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; }
+.reminder-group > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-shell .reminder-group .send-wa, .app-shell .reminder-group .send-sms { display: inline-flex; align-items: center; gap: 8px; color: #fff; border: 0; border-radius: 12px; }
+.reminder-group .send-wa { background: #146c43; } .reminder-group .send-sms { background: #1d4f91; }
+.due-box { border: 3px solid #b08d3c; background: var(--gold-pale); }
+.due-box h3 { display: flex; align-items: center; gap: 8px; }
+.search-results { display: grid; gap: 10px; margin-bottom: 20px; }
+.mic-language { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+.mic-language button { min-height: 48px; padding: 0 16px; border: 2px solid var(--green); border-radius: 12px; background: #fff; color: var(--green); font-weight: 700; }
+.mic-language button[aria-pressed="true"] { background: var(--green); color: #fff; }

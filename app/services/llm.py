@@ -22,10 +22,10 @@ class LLMClient(Protocol):
 
 class GeminiClient:
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-    MAX_TRIES = 4
-    RETRY_WAIT = 8  # seconds; waits 8, 16, 24 between tries
+    MAX_TRIES = 3
+    RETRY_WAIT = 1  # seconds; a person is waiting. Evaluation runs can raise this.
 
-    def __init__(self, api_key: str, model: str, timeout: float = 30.0):
+    def __init__(self, api_key: str, model: str, timeout: float = 15.0):
         if not api_key:
             raise LLMError("GEMINI_API_KEY is not set. Add it to your .env file.")
         self.api_key = api_key

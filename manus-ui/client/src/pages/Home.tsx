@@ -6,7 +6,9 @@ type Language = "en" | "hi";
 
 export default function Home() {
   const [language, setLanguage] = useState<Language>(localStorage.getItem("lang") === "hi" ? "hi" : "en");
-  if (window.location.pathname === "/app") return <Dashboard />;
+  const app = window.location.pathname === "/app";
+  useEffect(() => { if (!app) { localStorage.setItem("lang", language); document.documentElement.lang = language; } }, [app, language]);
+  if (app) return <Dashboard />;
   return <Landing language={language} setLanguage={setLanguage} />;
 }
 

@@ -235,6 +235,7 @@ if (location.hostname === "127.0.0.1") location.replace(location.href.replace("1
     $("#lang").addEventListener("click", () => {
       lang = lang === "hi" ? "en" : "hi";
       try { localStorage.setItem("lang", lang); } catch (e) {}
+      window.dispatchEvent(new Event("langchange"));
       say(""); paint();
     });
     $("#google").addEventListener("click", () => { say(t("Opening Google…", "Google खुल रहा है…")); run(() => service.signInWithPopup(new firebase.auth.GoogleAuthProvider())); });

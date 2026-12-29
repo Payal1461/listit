@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { BellRing, Check, Clock3, LayoutDashboard, Mic, Phone, Search, ShieldCheck, Store, UserRound, Volume2, WalletCards, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BellRing, MessageCircle, MessageSquare, Check, Clock3, LayoutDashboard, Mic, Search, ShieldCheck, Store, UserRound, Volume2, WalletCards, X } from "lucide-react";
 import { schemesFor } from "./schemes";
 
 const api = async (url: string, body?: unknown, method = body ? "POST" : "GET") => {
@@ -11,7 +11,18 @@ const api = async (url: string, body?: unknown, method = body ? "POST" : "GET") 
 const money = (n: number) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const items = (o: any) => (o.items || []).map((i: any) => `${i.quantity} × ${i.name}`).join(", ");
 const stored = (k: string) => localStorage.getItem(k) || "";
-const QUESTION = /(kiska|kisko|kitn[aei]|kaun|किसका|किसको|कितन|कौन|how much|how many|^who |^what )/i;
+const QUESTION = /(\bkis(ka|ki|ko|ke|se)?\b|kitn[aei]|\bkaun\b|\bkab\b|\bkya\b|किस|कितन|कौन|कब|क्या|how much|how many|^(who|what|when|which) )/i;
+// Server messages are in English; these are the ones a seller can meet.
+const HINDI_ERRORS: [RegExp, string][] = [
+  [/AI service|AI reply|GEMINI/i, "अभी समझ नहीं पाए। थोड़ी देर में फिर कोशिश करें।"],
+  [/sign in/i, "फिर से लॉग इन करें।"],
+  [/more than|exceeds|balance/i, "रकम बकाया से ज़्यादा है।"],
+  [/not found/i, "यह नहीं मिला।"],
+  [/not set up/i, "अपने-आप याद दिलाना चालू नहीं है।"],
+  [/wait a minute/i, "एक मिनट बाद फिर भेजें।"],
+  [/Nothing is due/i, "आज या कल देने को कुछ नहीं।"],
+  [/could not be sent/i, "संदेश नहीं गया।"],
+];
 
 export default function Dashboard() {
   const [lang, setLang] = useState(stored("lang") === "hi" ? "hi" : "en");
@@ -30,6 +41,10 @@ export default function Dashboard() {
   const [answer, setAnswer] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [micLang, setMicLang] = useState("");
+  const [pending, setPending] = useState<string[]>([]);
+  const [auto, setAuto] = useState<string[]>([]);
+  const recogniser = useRef<any>(null);
   const [search, setSearch] = useState("");
   const [owe, setOwe] = useState({ person: "", amount: "" });
   const [remind, setRemind] = useState<any>(null);
@@ -39,55 +54,84 @@ export default function Dashboard() {
     const [d, o, h, p] = await Promise.all([api("/dashboard"), api("/debts"), api("/history"), api("/profile")]);
     setData(d); setDebts(o); setHistory(h); setProfile(p); setLoaded(true);
   }, []);
-  useEffect(() => { load().catch((e) => setNotice(e.message)); }, [load]);
+  useEffect(() => { load().catch((e) => setNotice(errorText(e.message))); }, [load]);
+  useEffect(() => { api("/notify").then((n) => setAuto(n.channels)).catch(() => {}); }, [profile]);
   useEffect(() => { localStorage.setItem("lang", lang); document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { window.speechSynthesis?.cancel(); window.scrollTo(0, 0); }, [tab, lang]);
+  // The sign-in page has its own language button, and adds the sign-out button.
+  useEffect(() => {
+    const follow = () => setLang(stored("lang") === "hi" ? "hi" : "en");
+    window.addEventListener("langchange", follow);
+    return () => window.removeEventListener("langchange", follow);
+  }, []);
+  useEffect(() => { const out = document.querySelector(".signout"); if (out) out.textContent = t("Sign out", "लॉग आउट"); });
 
-  const speak = (words: string) => {
+  const say = (words: string) => {
     const s = window.speechSynthesis;
-    if (!s) return setNotice(t("This browser cannot read aloud.", "यह ब्राउज़र पढ़कर नहीं सुना सकता।"));
-    if (s.speaking) return s.cancel();
+    if (!s) return;
+    s.cancel();
     const u = new SpeechSynthesisUtterance(words);
     u.lang = lang === "hi" ? "hi-IN" : "en-IN";
-    u.rate = 0.9;
     const voice = s.getVoices().find((v) => v.lang === u.lang);
     if (voice) u.voice = voice;
     s.speak(u);
   };
+  const speak = (words: string) => {
+    if (!window.speechSynthesis) return setNotice(t("This browser cannot read aloud.", "यह ब्राउज़र पढ़कर नहीं सुना सकता।"));
+    if (window.speechSynthesis.speaking) return window.speechSynthesis.cancel();
+    say(words);
+  };
   const listenButton = (words: string) => <button type="button" className="listen-button" onClick={() => speak(words)}><Volume2 size={24} /> {t("Listen", "सुनिए")}</button>;
 
-  const listen = (done: (s: string) => void) => {
-    const fail = () => { setListening(false); setNotice(t("Mic did not work. Please type.", "माइक नहीं चला। लिखिए।")); };
+  // heard() gets the words as they are spoken, so the seller can see she is being understood.
+  const listen = (done: (s: string) => void, heard: (s: string) => void, language = micLang || (lang === "hi" ? "hi-IN" : "en-IN")) => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return fail();
+    if (!SR) return setNotice(t("This browser cannot listen. Use Chrome, or type.", "यह ब्राउज़र सुन नहीं सकता। Chrome खोलें, या लिखें।"));
     window.speechSynthesis?.cancel();
+    recogniser.current?.abort();
     const r = new SR();
-    r.lang = lang === "hi" ? "hi-IN" : "en-IN";
-    r.onresult = (e: any) => done(e.results[0][0].transcript);
-    r.onerror = fail;
-    r.onend = () => setListening(false);
+    recogniser.current = r;
+    r.lang = language;
+    r.interimResults = true;
+    r.onresult = (e: any) => {
+      const words = Array.from(e.results as ArrayLike<any>).map((x: any) => x[0].transcript).join(" ").trim();
+      heard(words);
+      if (e.results[e.results.length - 1].isFinal) done(words);
+    };
+    r.onerror = (e: any) => {
+      if (e.error === "aborted") return;
+      setNotice(e.error === "not-allowed" ? t("Allow the microphone in your browser.", "ब्राउज़र में माइक की अनुमति दें।")
+        : e.error === "no-speech" ? t("I did not hear anything. Press and speak again.", "कुछ सुनाई नहीं दिया। दबाकर फिर बोलें।")
+        : t("Mic did not work. Please type.", "माइक नहीं चला। लिखिए।"));
+    };
+    r.onend = () => { if (recogniser.current === r) setListening(false); };
     setListening(true);
     r.start();
   };
 
+  const errorText = (message: string) => lang !== "hi" || /[\u0900-\u097F]/.test(message) ? message
+    : HINDI_ERRORS.find(([pattern]) => pattern.test(message))?.[1] || "कुछ गड़बड़ हुई। फिर कोशिश करें।";
   const run = async (job: () => Promise<unknown>) => {
     if (busy) return;
     setBusy(true); setNotice("");
-    try { await job(); } catch (e: any) { setNotice(e.message); } finally { setBusy(false); }
+    try { await job(); } catch (e: any) { setNotice(errorText(e.message)); } finally { setBusy(false); }
   };
 
   // One entry point for typed and spoken words: a question is answered, anything else becomes a draft.
   const send = (words: string, current: any = draft) => run(async () => {
     setAnswer(null);
     if (!current && QUESTION.test(words)) {
-      setAnswer(await api("/ask", { question: words }));
+      const got = await api("/ask", { question: words });
+      setAnswer(got);
       setText("");
+      say(lang === "hi" ? got.answer_hi : got.answer_en);
       return;
     }
     try {
-      if (current) setDraft(await api(`/drafts/${current.draft_id}/answer`, { text: words }));
-      else setDraft(await api("/orders/parse", { text: words }));
+      const next = current ? await api(`/drafts/${current.draft_id}/answer`, { text: words }) : await api("/orders/parse", { text: words });
+      setDraft(next);
       setText("");
+      say((lang === "hi" ? next.read_back_hi || next.next_question?.text_hi : next.read_back_en || next.next_question?.text_en) || "");
     } catch (e: any) {
       if (!e.message.includes("YOU have to give")) throw e;
       setOwe({ person: (words.match(/(\S+)\s+(?:ko|को)(?=\s)/i) || [])[1] || "", amount: (words.match(/\d{2,}/) || [""])[0] });
@@ -95,35 +139,47 @@ export default function Dashboard() {
       setNotice(t("This is money you have to give. Check the red form below and save.", "यह पैसे आपको देने हैं। नीचे लाल फ़ॉर्म जाँचकर सेव करें।"));
     }
   });
-  const speakOrder = (current: any = null) => {
+  const speakOrder = (current: any = null, language?: string) => {
     setSheet(true); setNotice(""); setText(""); setAnswer(null); setDraft(current);
-    listen((words) => { setText(words); send(words, current); });
+    listen((words) => send(words, current), setText, language);
   };
-  const searchByVoice = () => listen((words) => {
-    if (QUESTION.test(words)) { setSheet(true); setDraft(null); setText(words); send(words, null); }
-    else setSearch(words.replace(/[.।?]+$/, ""));
-  });
-  const closeSheet = () => { window.speechSynthesis?.cancel(); setSheet(false); setNotice(""); load().catch(() => {}); };
+  const searchByVoice = () => {
+    // Names saved in English letters are matched best by English listening.
+    const hindiNames = history.some((o) => /[\u0900-\u097F]/.test(o.customer));
+    listen((words) => {
+      if (QUESTION.test(words)) { setSheet(true); setDraft(null); setText(words); send(words, null); }
+      else setSearch(words.replace(/[.।?]+$/, ""));
+    }, (words) => setSearch(words), hindiNames ? "hi-IN" : "en-IN");
+  };
+  const closeSheet = () => { recogniser.current?.abort(); window.speechSynthesis?.cancel(); setSheet(false); setNotice(""); load().catch(() => {}); };
   const confirm = () => run(async () => { await api(`/drafts/${draft.draft_id}/confirm`, {}); setSheet(false); await load(); setNotice(t("Saved", "सेव हो गया")); });
-  const discard = (id: number) => run(async () => { await api(`/drafts/${id}/cancel`, {}); setDraft(null); setSheet(false); await load(); });
+  // Change the screen at once, save behind it, then reload the true state.
+  const quietly = (key: string, job: () => Promise<unknown>) => {
+    setPending((list) => [...list, key]); setNotice("");
+    job().then(load).catch((e) => setNotice(errorText(e.message))).finally(() => setPending((list) => list.filter((k) => k !== key)));
+  };
+  const discard = (id: number) => { setSheet(false); setDraft(null); window.speechSynthesis?.cancel(); quietly("x" + id, () => api(`/drafts/${id}/cancel`, {})); };
   const paid = (name: string, balance: number) => {
     const amount = Number(window.prompt(t(`How much did ${name} pay?`, `${name} ने कितने पैसे दिए?`), String(balance)));
     if (amount > 0) run(async () => { await api("/payments", { customer_name: name, amount }); await load(); });
   };
-  const reminder = (name: string, language = lang === "hi" ? "hindi" : "english") => run(async () => {
-    const r = await api("/reminders/draft", { customer_name: name, language });
-    setRemind({ name, language, message: r.message, phone: stored("phone:" + name) });
-  });
+  const reminderText = (name: string, language: string) => {
+    const balance = data.money_due.find((c: any) => c.customer_name === name)?.total_balance || 0;
+    const what = history.filter((h) => h.customer === name && h.balance > 0).flatMap((h) => h.lines.map((l: any) => `${l.quantity} ${l.name}`)).join(", ");
+    const from = [profile?.name, profile?.business_name].filter(Boolean).join(", ");
+    const body = language === "hindi" ? `नमस्ते ${name} जी, आपके ऑर्डर (${what}) के ${money(balance)} बाकी हैं। जब हो सके, भेज दीजिए। धन्यवाद।`
+      : language === "hinglish" ? `Namaste ${name} ji, aapke order (${what}) ke ${money(balance)} baaki hain. Jab ho sake, bhej dijiye. Dhanyavaad.`
+      : `Hello ${name}, this is a gentle reminder that ${money(balance)} is pending for your order (${what}). Please pay when you can. Thank you.`;
+    return from ? `${body}\n- ${from}` : body;
+  };
+  const reminder = (name: string, language = lang === "hi" ? "hindi" : "english") =>
+    setRemind((old: any) => ({ name, language, message: reminderText(name, language), phone: old?.name === name ? old.phone : stored("phone:" + name) }));
   const sendTo = (kind: "wa" | "sms") => {
     if (!/^[6-9]\d{9}$/.test(remind.phone)) return window.alert(t("Enter a 10 digit mobile number.", "10 अंकों का मोबाइल नंबर लिखें।"));
     localStorage.setItem("phone:" + remind.name, remind.phone);
     const m = encodeURIComponent(remind.message);
     if (kind === "wa") window.open(`https://wa.me/91${remind.phone}?text=${m}`, "_blank");
     else window.location.href = `sms:+91${remind.phone}?&body=${m}`;
-  };
-  const call = (name: string) => {
-    const phone = stored("phone:" + name) || window.prompt(t("Customer mobile number", "ग्राहक का मोबाइल नंबर")) || "";
-    if (/^[6-9]\d{9}$/.test(phone)) { localStorage.setItem("phone:" + name, phone); window.location.href = `tel:+91${phone}`; }
   };
   const saveProfile = (e: any) => {
     e.preventDefault();
@@ -190,14 +246,21 @@ export default function Dashboard() {
   );
   const getCards = data.money_due.filter((c: any) => match(c.customer_name)).map((c: any) => card("g" + c.customer_name, c.customer_name, "get",
     history.filter((h) => h.customer === c.customer_name && h.balance > 0).map((h) => h.items).join(", "), c.total_balance,
-    <><button className="action-button action-button--remind" onClick={() => reminder(c.customer_name)}><BellRing size={20} /> {t("Send SMS / WhatsApp", "SMS / WhatsApp भेजें")}</button><button className="action-button action-button--call" onClick={() => call(c.customer_name)}><Phone size={20} /> {t("Call", "कॉल")}</button><button className="action-button action-button--paid" onClick={() => paid(c.customer_name, c.total_balance)}><Check size={20} /> {t("Got paid", "पैसे मिले")}</button></>));
-  const deliverCards = data.to_deliver.filter((o: any) => match(o.customer_name)).map((o: any) => card("d" + o.id, o.customer_name, "deliver",
-    items(o) + (o.due_date ? ` • ${new Date(o.due_date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""), o.balance,
-    <button className="action-button action-button--paid" onClick={() => run(async () => { await api(`/orders/${o.id}/deliver`, {}); await load(); })}><Check size={20} /> {t("Delivered", "दे दिया")}</button>));
-  const giveCards = debts.filter((d) => match(d.person)).map((d) => card("o" + d.id, d.person, "give", "", d.amount,
-    <button className="action-button action-button--paid" onClick={() => run(async () => { await api(`/debts/${d.id}/paid`, {}); await load(); })}><Check size={20} /> {t("I paid", "मैंने दे दिए")}</button>));
+    <><div className="reminder-group"><span><BellRing size={20} /> {t("Send reminder", "याद दिलाएँ")}</span><div><button className="action-button send-wa" onClick={() => reminder(c.customer_name)}><MessageCircle size={20} /> WhatsApp</button><button className="action-button send-sms" onClick={() => reminder(c.customer_name)}><MessageSquare size={20} /> SMS</button></div></div><button className="action-button action-button--paid" onClick={() => paid(c.customer_name, c.total_balance)}><Check size={20} /> {t("Got paid", "पैसे मिले")}</button></>));
+  const deliverCards = data.to_deliver.filter((o: any) => match(o.customer_name) && !pending.includes("d" + o.id)).map((o: any) => card("d" + o.id, o.customer_name, "deliver",
+    items(o) + (o.due_date ? ` • ${new Date(o.due_date + "T00:00").toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}` : ""), o.balance,
+    <button className="action-button action-button--paid" onClick={() => quietly("d" + o.id, () => api(`/orders/${o.id}/deliver`, {}))}><Check size={20} /> {t("Delivered", "दे दिया")}</button>));
+  const giveCards = debts.filter((d) => match(d.person) && !pending.includes("o" + d.id)).map((d) => card("o" + d.id, d.person, "give", "", d.amount,
+    <button className="action-button action-button--paid" onClick={() => quietly("o" + d.id, () => api(`/debts/${d.id}/paid`, {}))}><Check size={20} /> {t("I paid", "मैंने दे दिए")}</button>));
   const list = (title: string, cards: any[], empty: string) => <><section className="section-heading"><h2>{title}</h2></section><section className="customer-list">{cards.length ? cards : <p>{search ? t("No match.", "कोई नाम नहीं मिला।") : empty}</p>}</section></>;
 
+  const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const dueSoon = data.to_deliver.filter((o: any) => o.due_date && o.due_date <= day(1) && !pending.includes("d" + o.id));
+  const when = (due: string) => due < day(0) ? t("late", "देर हो गई") : due === day(0) ? t("today", "आज") : t("tomorrow", "कल");
+  const dueWords = t("Deliver soon: ", "जल्दी देना है: ") + dueSoon.map((o: any) => `${o.customer_name}, ${items(o)}, ${when(o.due_date)}`).join(". ");
+  const searching = search.trim() !== "";
+  const people = [...new Set([...history.map((o) => o.customer as string), ...debts.map((d) => d.person as string)])].filter(match);
+  const personRow = (name: string) => { const theirs = history.filter((o) => o.customer === name); const owed = debts.filter((d) => d.person === name).reduce((s, d) => s + d.amount, 0); return <button className="li-box person-row" key={name} onClick={() => setLedger(name)}><h3>{name}</h3><span>{theirs.length} {t("orders", "ऑर्डर")} • {t("To get", "लेने हैं")} {money(theirs.reduce((s, o) => s + o.balance, 0))}{owed ? ` • ${t("To give", "देने हैं")} ${money(owed)}` : ""}</span></button>; };
   const searchBar = <div className="search-field"><Search size={24} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search a name", "नाम खोजें")} aria-label={t("Search a name", "नाम खोजें")} />{search && <button className="icon-button" aria-label="Clear" onClick={() => setSearch("")}><X size={20} /></button>}<button className="search-voice" onClick={searchByVoice}><Mic size={24} /> {t("Speak", "बोलिए")}</button></div>;
 
   const nav: [string, string, any][] = [["today", t("Today", "आज"), LayoutDashboard], ["customers", t("Customers", "ग्राहक"), UserRound], ["history", t("History", "हिसाब"), Clock3], ["business", t("My business", "मेरा काम"), WalletCards], ["schemes", t("Schemes", "योजनाएँ"), ShieldCheck], ["profile", t("Profile", "प्रोफ़ाइल"), Store]];
@@ -206,7 +269,7 @@ export default function Dashboard() {
   const initials = (profile?.name || "?").split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
   const types: Record<string, string> = { baker: t("Home baker", "बेकर"), tailor: t("Tailor", "दर्ज़ी"), tiffin: t("Tiffin service", "टिफ़िन"), other: t("Other work", "अन्य काम") };
   const event = (what: string) => what.replace("Order saved", t("Order saved", "ऑर्डर सेव हुआ")).replace("Received", t("Received", "पैसे मिले")).replace("Delivered", t("Delivered", "सामान दिया"));
-  const orderBox = (o: any, i: number) => <article className="li-box" key={i}><h3>{o.customer}</h3><p>{o.items} • {t("Total", "कुल")} {money(o.total)} • {t("Balance", "बकाया")} {money(o.balance)}</p>{o.events.map((e: any, j: number) => <small key={j}>{new Date(e.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} : {event(e.what)}</small>)}</article>;
+  const orderBox = (o: any, i: number) => <article className="li-box" key={i}><h3>{o.customer}</h3><p>{o.items} • {t("Total", "कुल")} {money(o.total)} • {t("Balance", "बकाया")} {money(o.balance)}</p>{o.events.map((e: any, j: number) => <small key={j}>{new Date(e.at).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" })} : {event(e.what)}</small>)}</article>;
 
   const readBack = draft && ((lang === "hi" ? draft.read_back_hi : draft.read_back_en) || (lang === "hi" ? draft.next_question?.text_hi : draft.next_question?.text_en));
   const reply = answer && (lang === "hi" ? answer.answer_hi : answer.answer_en);
@@ -214,7 +277,7 @@ export default function Dashboard() {
   return (
     <div className="app-shell">
       <aside className="side-rail">
-        <a className="brand-lockup" href="/"><div className="brand-mark">L<span>✓</span></div><div><div className="brand-name">ListIt</div><div className="brand-hindi">लिस्टइट</div></div></a>
+        <a className="brand-lockup" href="/"><div className="brand-mark">L<span>✓</span></div><div><div className="brand-name">ListIt</div>{lang === "hi" && <div className="brand-hindi">लिस्टइट</div>}</div></a>
         <nav className="rail-nav">{nav.map(([k]) => <span key={k} className="rail-slot">{navButton(k, "rail-nav-item--active")}</span>)}</nav>
         <div className="rail-bottom">
           <div className="rail-note"><ShieldCheck size={20} /><span>{t("Nothing is saved without your yes.", "आपकी हाँ के बिना कुछ सेव नहीं होता।")}</span></div>
@@ -227,19 +290,24 @@ export default function Dashboard() {
           {notice && !sheet && <p className="li-notice" role="alert">{notice}</p>}
           {loaded && !profile && tab !== "profile" && <button className="li-notice" onClick={() => setTab("profile")}>{t("Complete your profile", "अपनी प्रोफ़ाइल पूरी करें")}</button>}
           {tab === "today" && <>
-            <section className="welcome-row"><div><h1>{t("Namaste", "नमस्ते")}{profile ? `, ${profile.name}` : ""}</h1><p className="subheading">{t("Your orders and money, in one place.", "आपके ऑर्डर और पैसे, एक जगह।")}</p></div></section>
+            <section className="welcome-row"><div><h1>{t("Hello", "नमस्ते")}{profile ? `, ${profile.name}` : ""}</h1><p className="subheading">{t("Your orders and money, in one place.", "आपके ऑर्डर और पैसे, एक जगह।")}</p></div></section>
             {searchBar}
-            <section className="mic-hero"><button className={`mic-hero-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder()}><Mic size={64} /></button><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Press and speak", "दबाइए और बोलिए")}</h2><p>{t("Say an order, or ask “Kiska paisa baaki hai?”", "ऑर्डर बोलिए, या पूछिए “किसका पैसा बाकी है?”")}</p><button className="type-link" onClick={() => { setSheet(true); setDraft(null); setAnswer(null); setText(""); setNotice(""); }}>{t("Or type instead", "या लिखिए")}</button></section>
+            {searching ? <section className="search-results">{people.length ? people.map(personRow) : <p>{t("No name found.", "कोई नाम नहीं मिला।")}</p>}</section> : <>
+            {dueSoon.length > 0 && <section className="li-box due-box" role="status"><div className="chart-head"><h3><BellRing size={24} /> {t("Deliver soon", "जल्दी देना है")}</h3>{listenButton(dueWords)}</div>{dueSoon.map((o: any) => <p key={o.id}><strong>{o.customer_name}</strong>: {items(o)} • {when(o.due_date)}</p>)}{auto.length ? <><p>{t("You get this automatically by ", "यह आपको अपने-आप मिलता है: ")}{auto.map((c) => c === "sms" ? "SMS" : "WhatsApp").join(" + ")}</p><button className="listen-button" disabled={busy} onClick={() => run(async () => { await api("/notify/now", {}); setNotice(t("Reminder sent to your phone.", "आपके फ़ोन पर भेज दिया।")); })}>{t("Send it now", "अभी भेजें")}</button></> : profile?.phone && <a className="scheme-link" target="_blank" rel="noopener" href={`https://wa.me/91${profile.phone}?text=${encodeURIComponent(dueWords)}`}>{t("Send this to my WhatsApp", "यह मेरे WhatsApp पर भेजें")}</a>}</section>}
+            <section className="mic-hero"><button className={`mic-hero-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder()}><Mic size={64} /></button><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Press and speak", "दबाइए और बोलिए")}</h2><p>{t("Say an order, or ask “Who owes me money?”", "ऑर्डर बोलिए, या पूछिए “किसका पैसा बाकी है?”")}</p><button className="type-link" onClick={() => { setSheet(true); setDraft(null); setAnswer(null); setText(""); setNotice(""); }}>{t("Or type instead", "या लिखिए")}</button></section>
             <section className="totals-grid"><article className="total-card total-card--get"><span className="total-label">{t("You will get", "आपको मिलेंगे")}</span><div className="total-amount">{money(get)}</div></article><article className="total-card total-card--give"><span className="total-label">{t("You will give", "आपको देने हैं")}</span><div className="total-amount">{money(give)}</div></article></section>
             {receivedChart()}
+            </>}
+            {!searching && <>
             {data.please_confirm.length > 0 && <section className="section-heading"><h2>{t("Please confirm", "पक्का कीजिए")}</h2></section>}
-            {data.please_confirm.map((d: any) => <div className="li-row" key={d.draft_id}><span>{(lang === "hi" ? d.read_back_hi : d.read_back_en) || d.original_text}</span><button onClick={() => { setDraft(d); setText(""); setAnswer(null); setSheet(true); }}>{t("Check", "जाँचें")}</button><button onClick={() => discard(d.draft_id)}>{t("Discard", "हटाएँ")}</button></div>)}
+            {data.please_confirm.map((d: any) => <div className="li-row" key={d.draft_id}><span>{(lang === "hi" ? d.read_back_hi : d.read_back_en) || d.original_text}</span><button disabled={busy} onClick={() => run(async () => { setDraft(await api(`/drafts/${d.draft_id}`)); setText(""); setAnswer(null); setSheet(true); })}>{t("Check", "जाँचें")}</button><button onClick={() => discard(d.draft_id)}>{t("Discard", "हटाएँ")}</button></div>)}
             {list(t("Get money", "पैसे लेने हैं"), getCards, t("Nothing pending.", "कुछ बाकी नहीं।"))}
             {list(t("Give to customer", "ग्राहक को देना है"), deliverCards, t("Nothing to deliver.", "देने को कुछ नहीं।"))}
             {list(t("Give money", "पैसे देने हैं"), giveCards, t("You owe nothing.", "आपको किसी को पैसे नहीं देने।"))}
             <form className="li-row owe-form" onSubmit={(e) => { e.preventDefault(); run(async () => { await api("/debts", { person: owe.person, amount: Number(owe.amount) }); setOwe({ person: "", amount: "" }); await load(); }); }}><input required placeholder={t("Whom to pay?", "किसको देना है?")} value={owe.person} onChange={(e) => setOwe({ ...owe, person: e.target.value })} /><input required type="number" min="1" placeholder="₹" value={owe.amount} onChange={(e) => setOwe({ ...owe, amount: e.target.value })} /><button>{t("Save", "सेव करें")}</button></form>
+            </>}
           </>}
-          {tab === "customers" && <>{heading(t("Customers", "ग्राहक"))}{searchBar}<p>{t("Press a name to see everything about that customer.", "किसी ग्राहक का पूरा हिसाब देखने के लिए नाम दबाइए।")}</p><section className="customer-list">{[...new Set(history.map((o) => o.customer as string))].filter(match).map((name) => { const theirs = history.filter((o) => o.customer === name); return <button className="li-box person-row" key={name} onClick={() => setLedger(name)}><h3>{name}</h3><span>{theirs.length} {t("orders", "ऑर्डर")} • {t("Balance", "बकाया")} {money(theirs.reduce((s, o) => s + o.balance, 0))}</span></button>; })}{!history.length && <p>{t("No customers yet.", "अभी कोई ग्राहक नहीं।")}</p>}</section></>}
+          {tab === "customers" && <>{heading(t("Customers", "ग्राहक"))}{searchBar}<p>{t("Press a name to see everything about that customer.", "किसी ग्राहक का पूरा हिसाब देखने के लिए नाम दबाइए।")}</p><section className="customer-list">{people.map(personRow)}{!history.length && <p>{t("No customers yet.", "अभी कोई ग्राहक नहीं।")}</p>}</section></>}
           {tab === "history" && <>{heading(t("History", "पुराना हिसाब"))}{history.map(orderBox)}{!history.length && <p>{t("No orders yet.", "अभी कोई ऑर्डर नहीं।")}</p>}</>}
           {tab === "business" && <>{heading(t("My business", "मेरा काम"))}
             {receivedChart()}
@@ -270,14 +338,16 @@ export default function Dashboard() {
       {sheet && <div className="modal-backdrop"><section className="capture-sheet" role="dialog">
         <div className="sheet-header"><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Say it your way", "अपने तरीके से बोलिए")}</h2><button className="icon-button" aria-label="Close" onClick={closeSheet}><X size={24} /></button></div>
         {notice && <p className="li-notice">{notice}</p>}
+        {!draft?.ready_to_confirm && <div className="mic-language"><span>{t("I will speak in", "मैं बोलूँगी")}</span>{[["hi-IN", t("Hindi", "हिंदी")], ["en-IN", t("English", "अंग्रेज़ी")]].map(([code, label]) => <button key={code} aria-pressed={(micLang || (lang === "hi" ? "hi-IN" : "en-IN")) === code} onClick={() => { setMicLang(code); speakOrder(draft, code); }}>{label}</button>)}{listening && <button onClick={() => recogniser.current?.stop()}>{t("Stop", "रुकें")}</button>}</div>}
+        {busy && <p className="li-notice" role="status">{t("Understanding… please wait.", "समझ रहे हैं… रुकिए।")}</p>}
         {(readBack || reply) && <div className="li-box"><h3>{readBack || reply}</h3>{listenButton(readBack || reply)}</div>}
-        {!draft?.ready_to_confirm && <><div className="capture-input-wrap"><textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Sunita ko do blouse Friday tak, 300 baaki" /><button className={`voice-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder(draft)}><Mic size={28} /><span>{t("Speak", "बोलिए")}</span></button></div><button className="primary-button" disabled={!text.trim() || busy} onClick={() => send(text)}>{busy ? "…" : t("Make a note", "नोट बनाएँ")}</button></>}
+        {!draft?.ready_to_confirm && <><div className="capture-input-wrap"><textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Two blouses for Sunita by Friday, 300 pending", "सुनीता को दो ब्लाउज़ शुक्रवार तक, 300 बाकी")} /><button className={`voice-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder(draft)}><Mic size={28} /><span>{t("Speak", "बोलिए")}</span></button></div><button className="primary-button" disabled={!text.trim() || busy} onClick={() => send(text)}>{busy ? "…" : t("Make a note", "नोट बनाएँ")}</button></>}
         {draft?.ready_to_confirm && <div className="sheet-footer"><button className="secondary-button" onClick={() => discard(draft.draft_id)}>{t("Discard", "हटाएँ")}</button><button className="primary-button" disabled={busy} onClick={confirm}>{t("Yes, save it", "हाँ, सेव करें")}</button></div>}
       </section></div>}
 
       {remind && <div className="modal-backdrop"><section className="capture-sheet" role="dialog">
         <div className="sheet-header"><h2>{t("Send reminder", "याद दिलाएँ")}</h2><button className="icon-button" aria-label="Close" onClick={() => setRemind(null)}><X size={24} /></button></div>
-        <div className="li-row"><select value={remind.language} onChange={(e) => reminder(remind.name, e.target.value)}><option value="hindi">हिंदी</option><option value="hinglish">Hinglish</option><option value="english">English</option></select><input type="tel" maxLength={10} placeholder={t("Customer mobile", "ग्राहक का मोबाइल")} value={remind.phone} onChange={(e) => setRemind({ ...remind, phone: e.target.value })} /></div>
+        <div className="li-row"><select value={remind.language} onChange={(e) => reminder(remind.name, e.target.value)}><option value="hindi">{t("Hindi", "हिंदी")}</option><option value="hinglish">{t("Hinglish", "हिंग्लिश")}</option><option value="english">{t("English", "अंग्रेज़ी")}</option></select><input type="tel" maxLength={10} placeholder={t("Customer mobile", "ग्राहक का मोबाइल")} value={remind.phone} onChange={(e) => setRemind({ ...remind, phone: e.target.value })} /></div>
         <textarea className="li-message" value={remind.message} onChange={(e) => setRemind({ ...remind, message: e.target.value })} />
         <div className="li-row send-row"><button className="send-wa" onClick={() => sendTo("wa")}>{t("Send on WhatsApp", "WhatsApp पर भेजें")}</button><button className="send-sms" onClick={() => sendTo("sms")}>{t("Send SMS", "SMS भेजें")}</button></div>
         <p className="small-note">{t("Your phone opens with the message ready. You press send.", "आपके फ़ोन में संदेश तैयार खुलेगा। भेजें आप दबाएँगी।")}</p>

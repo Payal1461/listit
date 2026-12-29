@@ -116,8 +116,9 @@ def to_out(row: models.Draft) -> schemas.DraftOut:
 def to_summary(row: models.Draft) -> schemas.DraftSummary:
     draft = OrderDraft.model_validate_json(row.data)
     q = next_question(draft)
-    _, hi = read_back(draft)
+    en, hi = read_back(draft)
     return schemas.DraftSummary(
+        read_back_en=en,
         draft_id=row.id,
         customer_name=draft.customer_name,
         original_text=draft.original_text,

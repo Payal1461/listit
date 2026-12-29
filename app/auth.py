@@ -1,6 +1,7 @@
 """Firebase sign-in. Off until the three FIREBASE_ values are set in .env."""
 import logging
 import os
+import time
 
 from fastapi import APIRouter, Header, HTTPException
 from starlette.concurrency import run_in_threadpool
@@ -25,8 +26,16 @@ def settings() -> dict:
     return {"enabled": all(values.values()), **values}
 
 
+# A token already checked is trusted until it expires, so Google is not asked on every request.
+_checked: dict[tuple[str, str], tuple[str, float]] = {}
+
+
 def verify_token(token: str, project: str) -> str:
     """Return the user's id, or raise ValueError."""
+    known = _checked.get((token, project))
+    if known and known[1] > time.time():
+        return known[0]
+
     from google.auth.transport import requests
     from google.oauth2 import id_token
 
@@ -36,6 +45,10 @@ def verify_token(token: str, project: str) -> str:
     by_password = claims.get("firebase", {}).get("sign_in_provider") == "password"
     if by_password and not claims.get("email_verified"):
         raise ValueError("email not verified")
+    if claims.get("exp"):
+        if len(_checked) > 1000:
+            _checked.clear()
+        _checked[(token, project)] = (claims["sub"], claims["exp"])
     return claims["sub"]
 
 
