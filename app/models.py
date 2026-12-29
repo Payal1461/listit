@@ -104,13 +104,3 @@ class Debt(Owned, Base):
     amount: Mapped[int] = mapped_column()
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-
-
-class ReminderSent(Base):
-    """One row per order, channel and day, so a seller is not messaged twice."""
-    __tablename__ = "reminders_sent"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
-    channel: Mapped[str] = mapped_column(String(10))
-    day: Mapped[date] = mapped_column(Date)

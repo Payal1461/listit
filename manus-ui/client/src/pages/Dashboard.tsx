@@ -18,10 +18,6 @@ const HINDI_ERRORS: [RegExp, string][] = [
   [/sign in/i, "फिर से लॉग इन करें।"],
   [/more than|exceeds|balance/i, "रकम बकाया से ज़्यादा है।"],
   [/not found/i, "यह नहीं मिला।"],
-  [/not set up/i, "अपने-आप याद दिलाना चालू नहीं है।"],
-  [/wait a minute/i, "एक मिनट बाद फिर भेजें।"],
-  [/Nothing is due/i, "आज या कल देने को कुछ नहीं।"],
-  [/could not be sent/i, "संदेश नहीं गया।"],
 ];
 
 export default function Dashboard() {
@@ -43,7 +39,6 @@ export default function Dashboard() {
   const [listening, setListening] = useState(false);
   const [micLang, setMicLang] = useState("");
   const [pending, setPending] = useState<string[]>([]);
-  const [auto, setAuto] = useState<string[]>([]);
   const recogniser = useRef<any>(null);
   const [search, setSearch] = useState("");
   const [owe, setOwe] = useState({ person: "", amount: "" });
@@ -55,7 +50,6 @@ export default function Dashboard() {
     setData(d); setDebts(o); setHistory(h); setProfile(p); setLoaded(true);
   }, []);
   useEffect(() => { load().catch((e) => setNotice(errorText(e.message))); }, [load]);
-  useEffect(() => { api("/notify").then((n) => setAuto(n.channels)).catch(() => {}); }, [profile]);
   useEffect(() => { localStorage.setItem("lang", lang); document.documentElement.lang = lang; }, [lang]);
   useEffect(() => { window.speechSynthesis?.cancel(); window.scrollTo(0, 0); }, [tab, lang]);
   // The sign-in page has its own language button, and adds the sign-out button.
@@ -293,7 +287,7 @@ export default function Dashboard() {
             <section className="welcome-row"><div><h1>{t("Hello", "नमस्ते")}{profile ? `, ${profile.name}` : ""}</h1><p className="subheading">{t("Your orders and money, in one place.", "आपके ऑर्डर और पैसे, एक जगह।")}</p></div></section>
             {searchBar}
             {searching ? <section className="search-results">{people.length ? people.map(personRow) : <p>{t("No name found.", "कोई नाम नहीं मिला।")}</p>}</section> : <>
-            {dueSoon.length > 0 && <section className="li-box due-box" role="status"><div className="chart-head"><h3><BellRing size={24} /> {t("Deliver soon", "जल्दी देना है")}</h3>{listenButton(dueWords)}</div>{dueSoon.map((o: any) => <p key={o.id}><strong>{o.customer_name}</strong>: {items(o)} • {when(o.due_date)}</p>)}{auto.length ? <><p>{t("You get this automatically by ", "यह आपको अपने-आप मिलता है: ")}{auto.map((c) => c === "sms" ? "SMS" : "WhatsApp").join(" + ")}</p><button className="listen-button" disabled={busy} onClick={() => run(async () => { await api("/notify/now", {}); setNotice(t("Reminder sent to your phone.", "आपके फ़ोन पर भेज दिया।")); })}>{t("Send it now", "अभी भेजें")}</button></> : profile?.phone && <a className="scheme-link" target="_blank" rel="noopener" href={`https://wa.me/91${profile.phone}?text=${encodeURIComponent(dueWords)}`}>{t("Send this to my WhatsApp", "यह मेरे WhatsApp पर भेजें")}</a>}</section>}
+            {dueSoon.length > 0 && <section className="li-box due-box" role="status"><div className="chart-head"><h3><BellRing size={24} /> {t("Deliver soon", "जल्दी देना है")}</h3>{listenButton(dueWords)}</div>{dueSoon.map((o: any) => <p key={o.id}><strong>{o.customer_name}</strong>: {items(o)} • {when(o.due_date)}</p>)}{profile?.phone && <a className="scheme-link" target="_blank" rel="noopener" href={`https://wa.me/91${profile.phone}?text=${encodeURIComponent(dueWords)}`}>{t("Send this to my WhatsApp", "यह मेरे WhatsApp पर भेजें")}</a>}</section>}
             <section className="mic-hero"><button className={`mic-hero-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder()}><Mic size={64} /></button><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Press and speak", "दबाइए और बोलिए")}</h2><p>{t("Say an order, or ask “Who owes me money?”", "ऑर्डर बोलिए, या पूछिए “किसका पैसा बाकी है?”")}</p><button className="type-link" onClick={() => { setSheet(true); setDraft(null); setAnswer(null); setText(""); setNotice(""); }}>{t("Or type instead", "या लिखिए")}</button></section>
             <section className="totals-grid"><article className="total-card total-card--get"><span className="total-label">{t("You will get", "आपको मिलेंगे")}</span><div className="total-amount">{money(get)}</div></article><article className="total-card total-card--give"><span className="total-label">{t("You will give", "आपको देने हैं")}</span><div className="total-amount">{money(give)}</div></article></section>
             {receivedChart()}

@@ -39,5 +39,4 @@ def test_home_page_and_assets_are_served(client):
     home = client.get("/")
     assert home.status_code == 200 and "text/html" in home.headers["content-type"]
     assert "ListIt" in home.text
-    assert client.get("/static/app.js").status_code == 200
-    assert client.get("/static/style.css").status_code == 200
+    assert client.get("/static/auth.js").status_code == 200

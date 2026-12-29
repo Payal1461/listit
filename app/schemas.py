@@ -131,28 +131,6 @@ class AskOut(BaseModel):
     data: dict = {}
 
 
-class ReminderRequest(BaseModel):
-    """Give exactly one of order_id or customer_name."""
-
-    order_id: int | None = None
-    customer_name: str | None = Field(default=None, min_length=1, max_length=100)
-    language: Literal["hindi", "hinglish", "english"] = "hindi"
-    tone: Literal["polite", "firm"] = "polite"
-
-    @model_validator(mode="after")
-    def exactly_one_target(self):
-        if (self.order_id is None) == (self.customer_name is None):
-            raise ValueError("Give exactly one of order_id or customer_name.")
-        return self
-
-
-class ReminderOut(BaseModel):
-    customer_name: str
-    amount: int
-    message: str
-    source: Literal["ai", "template"]
-
-
 class CustomerPayment(BaseModel):
     customer_name: str = Field(min_length=1, max_length=100)
     amount: int = Field(gt=0)
