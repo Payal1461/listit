@@ -48,6 +48,12 @@ export default function Dashboard() {
   const [openDue, setOpenDue] = useState<number | null>(null);
   const [told, setTold] = useState<number[]>([]);
   const alerted = useRef(false);
+  const [voiceSearch, setVoiceSearch] = useState(false);
+  const [heardName, setHeardName] = useState("");
+  const micHero = useRef<HTMLElement>(null);
+  // Searching by voice: bring the big mic into view while it listens, then go back up.
+  useEffect(() => { if (voiceSearch) micHero.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [voiceSearch]);
+  useEffect(() => { if (voiceSearch && !listening) { setVoiceSearch(false); window.scrollTo({ top: 0, behavior: "smooth" }); } }, [voiceSearch, listening]);
 
   const load = useCallback(async () => {
     const [d, o, h, p] = await Promise.all([api("/dashboard"), api("/debts"), api("/history"), api("/profile")]);
@@ -144,10 +150,11 @@ export default function Dashboard() {
   const searchByVoice = () => {
     // Names saved in English letters are matched best by English listening.
     const hindiNames = history.some((o) => /[\u0900-\u097F]/.test(o.customer));
+    setTab("today"); setSearch(""); setHeardName(""); setNotice(""); setVoiceSearch(true);
     listen((words) => {
       if (QUESTION.test(words)) { setSheet(true); setDraft(null); setText(words); send(words, null); }
       else setSearch(words.replace(/[.।?]+$/, ""));
-    }, (words) => setSearch(words), hindiNames ? "hi-IN" : "en-IN");
+    }, setHeardName, hindiNames ? "hi-IN" : "en-IN");
   };
   const closeSheet = () => { recogniser.current?.abort(); window.speechSynthesis?.cancel(); setSheet(false); setNotice(""); load().catch(() => {}); };
   const confirm = () => run(async () => { await api(`/drafts/${draft.draft_id}/confirm`, {}); setSheet(false); await load(); setNotice(t("Saved", "सेव हो गया")); });
@@ -306,7 +313,7 @@ export default function Dashboard() {
             {searchBar}
             {searching ? <section className="search-results">{people.length ? people.map(personRow) : <p>{t("No name found.", "कोई नाम नहीं मिला।")}</p>}</section> : <>
             {dueSoon.length > 0 && <section className="li-box due-box" role="status"><div className="chart-head"><h3><BellRing size={24} /> {t("Deliver soon", "जल्दी देना है")}</h3>{listenButton(dueWords)}</div>{dueSoon.map((o: any) => <p key={o.id}><strong>{o.customer_name}</strong>: {items(o)} • {when(o.due_date)}</p>)}<button className="due-open" onClick={() => setAlerts(true)}>{t("Open and send reminders", "खोलिए और याद दिलाइए")}</button>{profile?.phone && <a className="scheme-link" target="_blank" rel="noopener" href={`https://wa.me/91${profile.phone}?text=${encodeURIComponent(dueWords)}`}>{t("Send this to my WhatsApp", "यह मेरे WhatsApp पर भेजें")}</a>}</section>}
-            <section className="mic-hero"><button className={`mic-hero-button ${listening ? "is-listening" : ""}`} onClick={() => speakOrder()}><Mic size={64} /></button><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Press and speak", "दबाइए और बोलिए")}</h2><p>{t("Say an order, or ask “Who owes me money?”", "ऑर्डर बोलिए, या पूछिए “किसका पैसा बाकी है?”")}</p><button className="type-link" onClick={() => { setSheet(true); setDraft(null); setAnswer(null); setText(""); setNotice(""); }}>{t("Or type instead", "या लिखिए")}</button></section>
+            <section className="mic-hero" ref={micHero}><button className={`mic-hero-button ${listening ? "is-listening" : ""}`} onClick={() => voiceSearch ? recogniser.current?.stop() : speakOrder()}><Mic size={64} /></button><h2>{listening ? t("Listening…", "सुन रहे हैं…") : t("Press and speak", "दबाइए और बोलिए")}</h2><p aria-live="polite">{voiceSearch ? heardName || t("Say a name, or ask a question.", "नाम बोलिए, या सवाल पूछिए।") : t("Say an order, or ask “Who owes me money?”", "ऑर्डर बोलिए, या पूछिए “किसका पैसा बाकी है?”")}</p><button className="type-link" onClick={() => { setSheet(true); setDraft(null); setAnswer(null); setText(""); setNotice(""); }}>{t("Or type instead", "या लिखिए")}</button></section>
             <section className="totals-grid"><article className="total-card total-card--get"><span className="total-label">{t("You will get", "आपको मिलेंगे")}</span><div className="total-amount">{money(get)}</div></article><article className="total-card total-card--give"><span className="total-label">{t("You will give", "आपको देने हैं")}</span><div className="total-amount">{money(give)}</div></article></section>
             {receivedChart()}
             </>}
