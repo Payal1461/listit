@@ -9,7 +9,7 @@ Source: [ASUSE 2023–24 fact sheet](https://mospi.gov.in/sites/default/files/pu
 ## Photos
 
 - `indian-tailor-pexels.jpeg`: “Portrait of a Tailor at Work in Mumbai,” Pexels, used as a free stock photo according to the image search result. Source reference: [Pexels](https://www.pexels.com/).
-- `shopkeeper-man.jpg`: supplied by the project owner; a Depositphotos preview (image 191593678), licence not yet purchased.
-- `shopkeeper-woman.jpg`: supplied by the project owner; an Adobe Stock preview (#625972908), licence not yet purchased.
+- `sweet-shop-pexels.jpg`: Pexels photo 11961156 by tkirkgoz, supplied by the project owner.
+- `woman-tailor-pexels.jpg`: Pexels photo 36739505 by Vijay Krishnawat, supplied by the project owner.
 
 The brand mark and visual motifs are CSS/typography created for ListIt. Lucide icons are used through the installed `lucide-react` package under its open-source license.
