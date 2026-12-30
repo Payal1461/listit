@@ -11,7 +11,7 @@ from app.services.cleanup import purge_old_drafts
 from app.auth import require_user, router as auth_router
 from app.tenancy import add_owner_columns
 from app.database import Base, engine
-from app.routers import ask, dashboard, drafts, orders, parse, payments, profile
+from app.routers import ask, dashboard, drafts, orders, parse, payments, profile, words
 
 
 @asynccontextmanager
@@ -38,6 +38,7 @@ app.include_router(dashboard.router, dependencies=signed_in)
 app.include_router(ask.router, dependencies=signed_in)
 app.include_router(payments.router, dependencies=signed_in)
 app.include_router(profile.router, dependencies=signed_in)
+app.include_router(words.router, dependencies=signed_in)
 
 
 @app.get("/health", tags=["meta"])
